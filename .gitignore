@@ -1,0 +1,42 @@
+# Private cryptographic material and local service state
+keys/
+service_data/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Runtime secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python environments, caches, and tooling
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Generated training, model, experiment, and demo artifacts
+data/
+models/
+*.pt
+*.pth
+*.onnx
+results/
+work/
+*.sealed.pdf
+*.sealed.docx
+*.seal.json
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

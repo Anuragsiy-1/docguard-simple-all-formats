@@ -1,0 +1,21 @@
+seed: 2026
+device: auto
+data_dir: data
+results_dir: results
+model_dir: models
+image_size: 512
+train_count: 3000
+val_count: 500
+test_count: 500
+epochs: 12
+batch_size: 8
+learning_rate: 0.001
+threshold: 0.5
+area_threshold: 0.002
+quick:
+  image_size: 256
+  train_count: 60
+  val_count: 16
+  test_count: 16
+  epochs: 6
+  batch_size: 4
