@@ -7,6 +7,12 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import sys
+
+# Keep the repository-root DocGuard package importable on Streamlit Cloud.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import pandas as pd
 import streamlit as st
