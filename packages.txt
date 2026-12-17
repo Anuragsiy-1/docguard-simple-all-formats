@@ -1,0 +1,2 @@
+# Optional OCR engine used when available by the unverified-file review flow.
+tesseract-ocr
