@@ -32,9 +32,7 @@ Layer 1 signs SHA-256 bytes of a QR-stamped PDF using `cryptography` ECDSA P-256
 
 The detector calibrates its probability threshold on the validation split rather than assuming a fixed 0.50 cutoff. It ignores tiny isolated JPEG/scan specks and whole-page uncertain maps, then shows a heatmap plus only compact accepted regions. The quick configuration includes JPEG, downscaling, blur, and noise augmentation during training so it better handles degraded scans and screenshots.
 
-## How to explain it in a viva
 
-The key design choice is defence in depth. Cryptographic sealing prevents undetected changes when issuance is controlled; the detector gives evidence for unsealed, scanned, or screenshot-laundered documents. Frequency features look for rendering/compression traces that RGB features may miss, while connected regions drive simple font and numerical-consistency explanations. Results are reproducible because the generator, splits, seeds, settings, and run outputs are stored locally. Limitations: all supplied evaluation data is synthetic; performance must be independently validated on consented real documents before operational use.
 # GitHub safety
 
 This repository is safe to publish only after checking that no local secrets or service records are staged. The `.gitignore` excludes `keys/`, `service_data/`, `.env`, model checkpoints, generated data, results, and local samples.
