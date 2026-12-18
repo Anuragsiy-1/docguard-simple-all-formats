@@ -13,6 +13,7 @@ PRIMARY_LINKEDIN = "https://www.linkedin.com/in/anurag-yadav-87755a275/"
 PRIMARY_INSTAGRAM = "https://www.instagram.com/anuragsiy/"
 CO_CREATOR_NAME = "Ankit Kumar"
 CO_CREATOR_LINKEDIN = "https://www.linkedin.com/in/codewithankit45?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+CO_CREATOR_GITHUB = "https://share.google/ObMuUaC2jpodKKr8g"
 
 
 def creator_css() -> str:
@@ -92,7 +93,8 @@ def render_creator_dashboard() -> None:
     email_markup = (f"<a href='mailto:{html.escape(email)}' aria-label='Email {PRIMARY_NAME}'>Email</a>" if email
                     else "<span class='creator-muted'>Email is kept private.</span>")
     co_card = (f"<article class='creator-card'><div class='creator-role'>Co-Creator</div><h2>{html.escape(co_creator)}</h2>"
-               f"<div class='creator-links'><a href='{CO_CREATOR_LINKEDIN}' target='_blank' rel='noopener noreferrer' aria-label='Open Ankit Kumar LinkedIn profile in a new tab'>LinkedIn ↗</a></div></article>" if co_creator
+               f"<div class='creator-links'><a href='{CO_CREATOR_GITHUB}' target='_blank' rel='noopener noreferrer' aria-label='Open Ankit Kumar GitHub profile in a new tab'>GitHub ↗</a>"
+               f"<a href='{CO_CREATOR_LINKEDIN}' target='_blank' rel='noopener noreferrer' aria-label='Open Ankit Kumar LinkedIn profile in a new tab'>LinkedIn ↗</a></div></article>" if co_creator
                else "")
     st.markdown(
         f"<section class='creator-grid' aria-label='Creator profiles'>"
