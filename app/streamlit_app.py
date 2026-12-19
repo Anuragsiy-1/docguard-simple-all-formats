@@ -29,9 +29,9 @@ from docguard.seal import keygen, seal_file, seal_pdf, verify_file
 from docguard.verification_report import build_verification_pdf
 from docguard.web_evidence import public_web_lookup
 from app.auth import render_account_controls, require_authentication
-from app.creator_components import (analyze_view_requested, creator_css, creator_view_requested,
+from app.creator_components import (creator_css, creator_view_requested,
                                     render_creator_dashboard, render_creator_strip,
-                                    render_how_it_works_strip, render_top_navigation,
+                                    render_how_it_works_strip,
                                     render_workflow_dashboard, workflow_view_requested)
 
 MAX_UPLOAD_MB = 20
@@ -71,6 +71,20 @@ if creator_view_requested():
 if workflow_view_requested():
     render_workflow_dashboard()
     st.stop()
+
+
+def render_application_navigation(active: str = "home") -> None:
+    """Render navigation locally so deployment remains independent of optional UI modules."""
+    forensics = ("<a class='dg-nav-primary' href='?view=analyze' target='_self'>AI Forensics →</a>"
+                 if active != "analyze"
+                 else "<a class='dg-nav-primary' href='?view=home' target='_self'>← Seal &amp; Verify</a>")
+    st.markdown("""<style>
+    .dg-top-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.15rem 0 1.15rem;padding:.66rem .8rem .66rem 1rem;border:1px solid rgba(14,102,126,.16);border-radius:16px;background:rgba(255,255,255,.65);box-shadow:0 8px 24px rgba(8,41,65,.05);backdrop-filter:blur(14px)}.dg-brand{display:inline-flex;align-items:center;gap:.5rem;color:#092c4a;text-decoration:none;font-weight:800;font-size:1rem}.dg-logo{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:linear-gradient(135deg,#0c7582,#0d466a);color:#fff;font:700 .63rem 'DM Mono',monospace}.dg-nav-actions{display:flex;align-items:center;gap:.8rem}.dg-nav-primary{padding:.48rem .78rem;border:1px solid rgba(13,123,133,.28);border-radius:10px;background:linear-gradient(120deg,#0b6d7a,#0c8790);color:#fff!important;text-decoration:none;font-size:.78rem;font-weight:800;box-shadow:0 5px 13px rgba(10,105,120,.16)}.dg-nav-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.dg-nav-link{color:#176878!important;text-decoration:none;font-size:.78rem;font-weight:800}.dg-nav-link:hover{text-decoration:underline;text-underline-offset:4px}@media(max-width:620px){.dg-top-nav{align-items:flex-start;flex-direction:column}.dg-nav-actions{width:100%;justify-content:space-between}}
+    </style>""", unsafe_allow_html=True)
+    st.markdown(
+        f"<nav class='dg-top-nav' aria-label='DocGuard navigation'><a class='dg-brand' href='?view=home' target='_self'><span class='dg-logo'>DG</span>DocGuard</a><div class='dg-nav-actions'>{forensics}<a class='dg-nav-link' href='?view=creators' target='_self'>Creators</a><a class='dg-nav-link' href='?view=how-it-works' target='_self'>How it works</a></div></nav>",
+        unsafe_allow_html=True,
+    )
 
 
 def temporary_path(suffix: str) -> Path:
@@ -231,7 +245,7 @@ def verify_normal_file(upload: object) -> dict[str, object]:
 
 def render_analyze_page() -> None:
     """Dedicated third section: AI Forensics & Unverified Document Investigation."""
-    render_top_navigation(active="analyze")
+    render_application_navigation(active="analyze")
     st.markdown(
         "<nav aria-label='Analyze navigation'><a class='creator-back' href='?view=home' target='_self'>← Back to Seal &amp; Verify</a></nav>",
         unsafe_allow_html=True,
@@ -323,13 +337,13 @@ def render_analyze_page() -> None:
     render_creator_strip()
 
 
-if analyze_view_requested():
+if st.query_params.get("view") == "analyze":
     render_analyze_page()
     st.stop()
 
 
 owner_stats = REGISTRY.statistics()
-render_top_navigation(active="home")
+render_application_navigation(active="home")
 st.markdown(f"""<div class="hero"><div class="eyebrow">Document Integrity Platform</div><h1>Trust the document.<br/>Inspect the evidence.</h1><p>DocGuard seals original documents with cryptographic evidence, validates issued files through a private registry, and investigates unknown documents with explainable AI signals.</p><div class="status-row"><span class="pill">● Service registry online</span><span class="pill">ECDSA P-256 sealing</span><span class="pill">Private SQLite registry</span><span class="pill">Explainable AI forensics</span></div><div class="signal-grid"><div class="signal"><b>{owner_stats['documents']}</b><span>issued documents</span></div><div class="signal"><b>{owner_stats['audit_events']}</b><span>audit events</span></div><div class="signal"><b>3 layers</b><span>crypto · registry · AI</span></div></div></div>""", unsafe_allow_html=True)
 st.markdown("""<div class="help"><b>Core workspace — Seal &amp; Verify:</b> Issue cryptographically signed PDF, Word, or image files and validate them against the private registry. Need to inspect an unsealed scan or screenshot? Use <b>AI Forensics · Analyze Unverified →</b> in the top bar.</div>""", unsafe_allow_html=True)
 st.caption("Supported: PDF, Word (.docx), PNG, JPG, JPEG (up to 20 MB). Your document stays local unless you explicitly enable optional public-reference lookup in AI Forensics.")
