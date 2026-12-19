@@ -18,6 +18,7 @@ import pandas as pd
 import streamlit as st
 
 from docguard.registry import ServiceRegistry
+from app.auth import render_account_controls, require_authentication
 from app.creator_components import (creator_css, creator_view_requested,
                                     render_creator_dashboard, render_creator_strip,
                                     render_how_it_works_strip, render_workflow_dashboard,
@@ -35,6 +36,8 @@ st.markdown("""<style>
 html,body,[class*="css"]{font-family:'Manrope',sans-serif}.block-container{max-width:1200px;padding-top:1.4rem}.hero{padding:2.2rem 2.5rem;border-radius:22px;background:linear-gradient(125deg,#10182a,#243867 62%,#187584);color:#fff;margin-bottom:1.2rem}.hero h1{margin:0;font-size:2.25rem;letter-spacing:-1px}.hero p{margin:.5rem 0 0;color:#dce9ff;max-width:700px;line-height:1.6}.eyebrow{font-family:'DM Mono',monospace;text-transform:uppercase;font-size:.72rem;letter-spacing:.08em;color:#8fe9e2;margin-bottom:.65rem}.notice{background:#fff8e5;border:1px solid #f1daa1;border-radius:12px;padding:.9rem 1rem;color:#6a4b00}.small{color:#6b7f91;font-size:.84rem}div[data-testid="stVerticalBlockBorderWrapper"]{border-color:#dce7f0;border-radius:16px;box-shadow:0 4px 16px rgba(10,37,72,.035)}
 </style>""", unsafe_allow_html=True)
 st.markdown(creator_css(), unsafe_allow_html=True)
+require_authentication()
+render_account_controls()
 
 if creator_view_requested():
     render_creator_dashboard()
