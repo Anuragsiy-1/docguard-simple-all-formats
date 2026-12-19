@@ -29,10 +29,10 @@ from docguard.seal import keygen, seal_file, seal_pdf, verify_file
 from docguard.verification_report import build_verification_pdf
 from docguard.web_evidence import public_web_lookup
 from app.auth import render_account_controls, require_authentication
-from app.creator_components import (creator_css, creator_view_requested,
+from app.creator_components import (analyze_view_requested, creator_css, creator_view_requested,
                                     render_creator_dashboard, render_creator_strip,
-                                    render_how_it_works_strip, render_workflow_dashboard,
-                                    workflow_view_requested)
+                                    render_how_it_works_strip, render_top_navigation,
+                                    render_workflow_dashboard, workflow_view_requested)
 
 MAX_UPLOAD_MB = 20
 SUPPORTED = ["pdf", "docx", "png", "jpg", "jpeg"]
@@ -42,21 +42,24 @@ st.set_page_config(page_title="DocGuard", page_icon="🛡️", layout="wide")
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
 html, body, [class*="css"] {font-family:'Manrope',sans-serif;}
+[data-testid="stAppViewContainer"] {background:radial-gradient(circle at 8% 4%,rgba(45,212,191,.10),transparent 36%),radial-gradient(circle at 92% 6%,rgba(129,140,248,.11),transparent 38%),radial-gradient(circle at 82% 88%,rgba(251,113,133,.08),transparent 36%),linear-gradient(180deg,#f8fbfd 0%,#f5f8fc 52%,#f8fafc 100%);}
 .block-container {max-width:1180px; padding-top:1.35rem; padding-bottom:3rem;}
 header[data-testid="stHeader"] {background:rgba(0,0,0,0);}
-.hero {padding:2.45rem 2.65rem; border-radius:24px; background:radial-gradient(circle at 88% 10%,#19a2aa 0,rgba(25,162,170,0) 30%),linear-gradient(125deg,#071d36,#0c3656 58%,#0e5870); color:white; margin-bottom:1.2rem; box-shadow:0 18px 40px rgba(7,29,54,.18);}
-.hero h1 {margin:0; color:#fff; font-size:2.65rem; letter-spacing:-1.6px; font-weight:800;}.hero p {max-width:650px;margin:.55rem 0 0;color:#d6ebf2;font-size:1rem;line-height:1.65;}
-.eyebrow {font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;color:#8ee7df;font-weight:500;margin-bottom:.7rem;}
-.status-row {display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1.35rem;}.pill {padding:.36rem .65rem;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:.75rem;color:#e6f9f7;}
-.product-bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 1rem;padding:.3rem .1rem;color:#61798b}.product-brand{font-weight:800;color:#092c4a;letter-spacing:-.3px}.product-brand span{display:inline-grid;place-items:center;background:#0d7f88;color:white;width:25px;height:25px;border-radius:7px;margin-right:.45rem;font-size:.76rem}.product-meta{font-family:'DM Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}.platform-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1.05rem 0 1.3rem}.platform-card{padding:1rem 1.1rem;border:1px solid #dce8ed;border-radius:15px;background:linear-gradient(150deg,#fff,#f7fbfc)}.platform-card b{display:block;color:#0b2e4b;font-size:.96rem;margin:.4rem 0}.platform-card p{margin:0;color:#62788a;font-size:.82rem;line-height:1.45}.platform-icon{font-family:'DM Mono',monospace;color:#0b8991;font-weight:700;font-size:.75rem;letter-spacing:.06em}.signal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:1.1rem}.signal{border-left:2px solid #62c5bf;padding-left:.7rem}.signal b{display:block;font-size:.9rem;color:#f4ffff}.signal span{display:block;font-size:.74rem;color:#b8d9df;margin-top:.2rem}@media(max-width:700px){.hero{padding:1.65rem 1.3rem}.hero h1{font-size:2.1rem}.platform-grid{grid-template-columns:1fr}.signal-grid{grid-template-columns:1fr}.product-meta{display:none}}
-.help {background:linear-gradient(100deg,#eff9f8,#f5f9fd);padding:1rem 1.2rem;border-radius:13px;border:1px solid #d9ebee;color:#25445b;line-height:1.55;}
-.module-kicker {font-family:'DM Mono',monospace; font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#16868b;font-weight:500;margin-bottom:.35rem;}
-.analysis-banner {padding:1.65rem 1.85rem;border-radius:20px;background:linear-gradient(110deg,#f0f8fc,#f5fbf8);border:1px solid #d7e9ec;margin:.7rem 0 1.15rem;}.analysis-banner h2{margin:0;color:#092c4a;font-size:1.65rem;letter-spacing:-.5px;}.analysis-banner p{margin:.45rem 0 0;max-width:760px;color:#526b7c;line-height:1.55;}
-div[data-testid="stVerticalBlockBorderWrapper"] {border-color:#dce8ed;border-radius:18px;box-shadow:0 5px 18px rgba(9,44,74,.035);background:rgba(255,255,255,.72);}
-div[data-testid="stFileUploader"] {border:1px dashed #a9c7ce;border-radius:12px;padding:.3rem;background:#fbfdfe;}
-div.stButton>button,div.stDownloadButton>button {border-radius:10px;font-weight:700;min-height:2.75rem;}
-div.stButton>button[kind="primary"],div.stDownloadButton>button[kind="primary"] {background:linear-gradient(100deg,#0c6978,#0a8790);border:0;}
-.small {color:#708596;font-size:.82rem;}.stDivider{margin:2.6rem 0 1.4rem;}
+.hero {padding:2.55rem 2.7rem; border-radius:26px; background:radial-gradient(circle at 88% 12%,rgba(45,212,191,.36) 0,rgba(45,212,191,0) 36%),radial-gradient(circle at 12% 92%,rgba(129,140,248,.34) 0,rgba(129,140,248,0) 38%),radial-gradient(circle at 72% 95%,rgba(244,63,94,.20) 0,rgba(244,63,94,0) 34%),linear-gradient(128deg,#0a192f 0%,#0f304f 52%,#1c2c5b 100%); color:white; margin-bottom:1.25rem; box-shadow:0 22px 46px rgba(10,25,47,.20); border:1px solid rgba(255,255,255,.10);}
+.hero h1 {margin:0; color:#fff; font-size:2.68rem; letter-spacing:-1.6px; font-weight:800;}.hero p {max-width:650px;margin:.6rem 0 0;color:#dbeafe;font-size:1rem;line-height:1.68;}
+.eyebrow {font-family:'DM Mono',monospace;letter-spacing:.09em;text-transform:uppercase;font-size:.72rem;color:#7dd3fc;font-weight:500;margin-bottom:.7rem;}
+.status-row {display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1.35rem;}.pill {padding:.36rem .72rem;border-radius:999px;background:rgba(255,255,255,.11);border:1px solid rgba(165,243,252,.28);font-size:.75rem;color:#ecfeff;backdrop-filter:blur(6px);}
+.product-bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 1rem;padding:.3rem .1rem;color:#61798b}.platform-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1.05rem 0 1.3rem}.platform-card{padding:1rem 1.1rem;border:1px solid #dce8ed;border-radius:15px;background:linear-gradient(150deg,#fff,#f7fbfc)}.platform-card b{display:block;color:#0b2e4b;font-size:.96rem;margin:.4rem 0}.platform-card p{margin:0;color:#62788a;font-size:.82rem;line-height:1.45}.platform-icon{font-family:'DM Mono',monospace;color:#0b8991;font-weight:700;font-size:.75rem;letter-spacing:.06em}.signal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;margin-top:1.25rem}.signal{border-left:2.5px solid #5eead4;padding-left:.75rem}.signal:nth-child(2){border-left-color:#a5b4fc}.signal:nth-child(3){border-left-color:#fda4af}.signal b{display:block;font-size:.96rem;color:#f8fafc}.signal span{display:block;font-size:.74rem;color:#cbd5e1;margin-top:.2rem}@media(max-width:700px){.hero{padding:1.65rem 1.3rem}.hero h1{font-size:2.1rem}.platform-grid{grid-template-columns:1fr}.signal-grid{grid-template-columns:1fr}.product-meta{display:none}}
+.help {background:linear-gradient(105deg,rgba(240,253,250,.95),rgba(238,242,255,.92) 55%,rgba(255,241,242,.88));padding:1.05rem 1.25rem;border-radius:15px;border:1px solid #d7e4ef;color:#1e3a52;line-height:1.58;box-shadow:0 6px 18px rgba(15,23,42,.035);}
+.module-kicker {font-family:'DM Mono',monospace; font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#0f766e;font-weight:600;margin-bottom:.35rem;}
+.analysis-banner {padding:1.75rem 1.95rem;border-radius:22px;background:radial-gradient(circle at 92% 15%,rgba(244,63,94,.12),transparent 40%),radial-gradient(circle at 10% 85%,rgba(99,102,241,.10),transparent 42%),linear-gradient(120deg,#f8fafc,#eef2ff 52%,#fff1f2);border:1px solid #e2e8f0;margin:.7rem 0 1.2rem;box-shadow:0 10px 26px rgba(15,23,42,.04);}.analysis-banner h2{margin:0;color:#0f172a;font-size:1.7rem;letter-spacing:-.5px;}.analysis-banner p{margin:.48rem 0 0;max-width:760px;color:#475569;line-height:1.6;}
+div[data-testid="stVerticalBlockBorderWrapper"] {border:1px solid #dbe7ef;border-radius:20px;box-shadow:0 10px 28px rgba(15,23,42,.048);background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(248,252,253,.92));transition:box-shadow .2s ease,border-color .2s ease;}
+div[data-testid="stVerticalBlockBorderWrapper"]:hover {border-color:#b8d5e0;box-shadow:0 14px 34px rgba(13,127,136,.08);}
+div[data-testid="stFileUploader"] {border:1.5px dashed #93c5cc;border-radius:14px;padding:.35rem;background:linear-gradient(145deg,#f8fdff,#f5f8fd);}
+div.stButton>button,div.stDownloadButton>button {border-radius:12px;font-weight:700;min-height:2.8rem;transition:transform .16s ease,box-shadow .16s ease;}
+div.stButton>button[kind="primary"],div.stDownloadButton>button[kind="primary"] {background:linear-gradient(110deg,#0f766e 0%,#0e7490 52%,#4338ca 100%);border:0;box-shadow:0 8px 20px rgba(14,116,144,.22);}
+div.stButton>button[kind="primary"]:hover,div.stDownloadButton>button[kind="primary"]:hover {transform:translateY(-1px);box-shadow:0 12px 24px rgba(67,56,202,.26);}
+.small {color:#64748b;font-size:.82rem;}.stDivider{margin:2.6rem 0 1.4rem;}
 </style>""", unsafe_allow_html=True)
 st.markdown(creator_css(), unsafe_allow_html=True)
 require_authentication()
@@ -171,33 +174,165 @@ def issue_normal_file(upload: object) -> dict[str, object]:
 def verify_normal_file(upload: object) -> dict[str, object]:
     """Find service-side evidence by embedded ID, then by exact issued hash."""
     received = save_upload(upload)
+    submitted_name = getattr(upload, "name", received.name)
+    submitted_size = getattr(upload, "size", received.stat().st_size)
+    submitted_sha = sha256_file(received)
+    file_type = received.suffix.upper().lstrip(".") or "FILE"
     doc_id = document_id_from_file(received)
     record = REGISTRY.get(doc_id) if doc_id else None
     if record is None:
-        record = REGISTRY.find_by_sha256(sha256_file(received))
+        record = REGISTRY.find_by_sha256(submitted_sha)
         if record: doc_id = record["manifest"]["doc_id"]
     if record is None:
-        REGISTRY.log_event("VERIFY", doc_id, getattr(upload, "name", None), "UNKNOWN_DOCUMENT", "No registry record found")
-        return {"status": "UNKNOWN_DOCUMENT", "reason": "This file has no recognised DocGuard ID and does not exactly match an issued file in this service registry."}
+        REGISTRY.log_event("VERIFY", doc_id, submitted_name, "UNKNOWN_DOCUMENT", "No registry record found")
+        visual_bytes = None
+        try:
+            vp, _ = page_image(received)
+            visual_bytes = vp.read_bytes()
+        except Exception:
+            pass
+        return {
+            "status": "UNKNOWN_DOCUMENT",
+            "reason": "This file has no recognised DocGuard ID and does not exactly match an issued file in this service registry.",
+            "submitted_name": submitted_name,
+            "file_size_bytes": submitted_size,
+            "file_type": file_type,
+            "submitted_sha256": submitted_sha,
+            "submitted_preview": visual_bytes,
+        }
     Path(f"{received}.seal.json").write_text(json.dumps(record["manifest"]))
     crypto = verify_file(received)
     visual_path, note = page_image(received)
-    visual = compare_visual_reference(record["visual_reference"], visual_path.read_bytes())
+    submitted_visual = visual_path.read_bytes()
+    visual = compare_visual_reference(record["visual_reference"], submitted_visual)
     detector_regions: list[dict[str, object]] = []
     try: _, _, detector_regions = detect_image(visual_path)
     except FileNotFoundError: pass
-    REGISTRY.log_event("VERIFY", doc_id, getattr(upload, "name", None), crypto["status"], crypto["reason"])
-    return {"status": crypto["status"], "reason": crypto["reason"], "doc_id": doc_id,
-            "decision": decide(crypto["status"], bool(detector_regions) or not visual.get("matches_reference", False), "high"),
-            "visual": visual, "detector_regions": detector_regions, "visual_note": note, "seconds": crypto["seconds"]}
+    REGISTRY.log_event("VERIFY", doc_id, submitted_name, crypto["status"], crypto["reason"])
+    return {
+        "status": crypto["status"],
+        "reason": crypto["reason"],
+        "doc_id": doc_id,
+        "submitted_name": submitted_name,
+        "original_name": record.get("original_name") or record["manifest"].get("original_name"),
+        "file_size_bytes": submitted_size,
+        "file_type": file_type,
+        "submitted_sha256": submitted_sha,
+        "issued_sha256": record["manifest"].get("sha256"),
+        "decision": decide(crypto["status"], bool(detector_regions) or not visual.get("matches_reference", False), "high"),
+        "visual": visual,
+        "detector_regions": detector_regions,
+        "visual_note": note,
+        "seconds": crypto["seconds"],
+        "submitted_preview": submitted_visual,
+        "reference_preview": record.get("visual_reference"),
+    }
+
+
+def render_analyze_page() -> None:
+    """Dedicated third section: AI Forensics & Unverified Document Investigation."""
+    render_top_navigation(active="analyze")
+    st.markdown(
+        "<nav aria-label='Analyze navigation'><a class='creator-back' href='?view=home' target='_self'>← Back to Seal &amp; Verify</a></nav>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        """<div class="analysis-banner"><div class="module-kicker">Investigation workspace</div><h2>Analyze an unverified file</h2><p>For scans, screenshots, unknown documents, or files not issued by DocGuard. The detector looks for local rendering irregularities, maps areas that need attention, and helps a person decide what to check next.</p></div>""",
+        unsafe_allow_html=True,
+    )
+    review_left, review_right = st.columns([3, 2], gap="large")
+    with review_left:
+        with st.container(border=True):
+            st.markdown("<div class='module-kicker'>AI and document forensics</div>", unsafe_allow_html=True)
+            review_upload = st.file_uploader("Choose an unverified PDF, Word document, or image", type=SUPPORTED, key="review_upload")
+            risk = st.radio("Document sensitivity", ["low", "high"], horizontal=True, help="High sensitivity keeps the result conservative and directs clean files to human review.")
+            if too_large(review_upload):
+                st.error(f"Choose a file smaller than {MAX_UPLOAD_MB} MB.")
+            elif review_upload and st.button("Analyze unverified file", type="primary", use_container_width=True):
+                try:
+                    raw_path = save_upload(review_upload)
+                    visual_path, note = page_image(raw_path)
+                    probability, _, regions = detect_image(visual_path)
+                    overlay = temporary_path(".png")
+                    evidence = explain_regions(visual_path, regions)
+                    probability_overlay(visual_path, probability, regions, overlay)
+                    st.session_state["review"] = {
+                        "original": visual_path.read_bytes(),
+                        "overlay": overlay.read_bytes(),
+                        "note": note,
+                        "evidence": evidence,
+                        "decision": decide("ABSENT", bool(regions), risk),
+                        "name": review_upload.name,
+                        "max_probability": float(probability.max()),
+                        "review_regions": len(regions),
+                        "public_text": extract_public_text(raw_path),
+                    }
+                    st.session_state.pop("web_evidence", None)
+                except FileNotFoundError:
+                    st.error("The trained detector is missing. Run `python -m docguard.cli all --quick` first.")
+                except Exception as error:
+                    st.error(f"DocGuard could not analyze this file: {error}")
+    review = st.session_state.get("review")
+    with review_right:
+        with st.container(border=True):
+            st.markdown("<div class='module-kicker'>Optional corroboration</div>", unsafe_allow_html=True)
+            st.subheader("Public evidence lookup")
+            st.write("Search for possible public references using a short readable text snippet. The document file itself is never uploaded to the web.")
+            public_ok = st.checkbox("I understand and allow a short extracted text snippet to be searched on the public internet.", key="public_ok")
+            if review and public_ok and st.button("Find possible public references", use_container_width=True):
+                st.session_state["web_evidence"] = public_web_lookup(str(review.get("public_text", "")))
+            web = st.session_state.get("web_evidence")
+            if web:
+                if not web["performed"]:
+                    st.warning(web["reason"])
+                else:
+                    st.caption(f"Search query sent: {web['query']}")
+                    if web["results"]:
+                        for item in web["results"]:
+                            st.markdown(f"- [{item['title']}]({item['url']})")
+                    else:
+                        st.info("No matching public references were found. This does not prove the document is false.")
+                    st.caption("Use these links as leads for a reviewer only. A match does not prove authenticity; no match does not prove fraud.")
+
+    if review:
+        with review_left:
+            if review["note"]:
+                st.info(review["note"])
+            before, after = st.columns(2)
+            before.image(review["original"], caption="Page used for analysis", use_container_width=True)
+            after.image(review["overlay"], caption="AI probability heatmap and accepted review regions", use_container_width=True)
+            st.caption(f"Model maximum tamper probability: {review['max_probability']:.1%}. Accepted local review regions: {review['review_regions']}. Blue/green is lower model probability; yellow/red is higher probability. Only red boxes are regions accepted for review.")
+            assessment_title, assessment_detail = ai_assessment(review["review_regions"], review["max_probability"])
+            if review["review_regions"]:
+                st.warning(f"{assessment_title}. {assessment_detail}")
+            else:
+                st.info(f"{assessment_title}. {assessment_detail}")
+            if review["decision"] == "ACCEPT":
+                st.success("Decision: ACCEPT at this prototype threshold.")
+            else:
+                st.warning("Decision: HUMAN REVIEW — inspect the evidence before accepting this document.")
+            report = {
+                "tool": "DocGuard synthetic research prototype",
+                "input_file": review["name"],
+                "decision": review["decision"],
+                "evidence": review["evidence"],
+                "limitation": "AI evidence supports human review; it does not prove forgery.",
+            }
+            st.download_button("Download review report (JSON)", json.dumps(report, indent=2), file_name="docguard-review-report.json", mime="application/json")
+    render_how_it_works_strip()
+    render_creator_strip()
+
+
+if analyze_view_requested():
+    render_analyze_page()
+    st.stop()
 
 
 owner_stats = REGISTRY.statistics()
-st.markdown("""<div class="product-bar"><div class="product-brand"><span>DG</span>DocGuard</div><div class="product-meta">Integrity service · research prototype</div></div>""", unsafe_allow_html=True)
-st.markdown(f"""<div class="hero"><div class="eyebrow">Document Integrity Platform</div><h1>Trust the document.<br/>Inspect the evidence.</h1><p>DocGuard seals original documents with cryptographic evidence, validates issued files through a private registry, and investigates unknown documents with explainable AI signals.</p><div class="status-row"><span class="pill">● Service registry online</span><span class="pill">ECDSA P-256 sealing</span><span class="pill">AI visual analysis</span><span class="pill">Human review first</span></div><div class="signal-grid"><div class="signal"><b>{owner_stats['documents']}</b><span>issued documents</span></div><div class="signal"><b>{owner_stats['audit_events']}</b><span>audit events</span></div><div class="signal"><b>3 layers</b><span>crypto · registry · AI</span></div></div></div>""", unsafe_allow_html=True)
-st.markdown("""<div class="help"><b>Two ways to build trust:</b> <b>Seal + Verify</b> is for files issued by DocGuard and checks exact cryptographic integrity. <b>Analyze an unverified file</b> is for screenshots, scans, or unknown documents and gives evidence for a reviewer - never a final legal verdict.</div>""", unsafe_allow_html=True)
-st.caption("Supported: PDF, Word (.docx), PNG, JPG, JPEG. Your document stays local unless you explicitly enable the optional public-reference lookup.")
-st.markdown("""<div class="platform-grid"><div class="platform-card"><div class="platform-icon">01 / ISSUE</div><b>Cryptographic sealing</b><p>Every issued file receives a signed identity. Any byte-level change should break verification.</p></div><div class="platform-card"><div class="platform-icon">02 / VALIDATE</div><b>Private evidence registry</b><p>The service keeps hashes, certificates, visual references, and audit metadata out of the downloaded document.</p></div><div class="platform-card"><div class="platform-icon">03 / INVESTIGATE</div><b>Explainable AI review</b><p>For unsealed files, a calibrated detector maps suspicious local regions for a human to inspect.</p></div></div>""", unsafe_allow_html=True)
+render_top_navigation(active="home")
+st.markdown(f"""<div class="hero"><div class="eyebrow">Document Integrity Platform</div><h1>Trust the document.<br/>Inspect the evidence.</h1><p>DocGuard seals original documents with cryptographic evidence, validates issued files through a private registry, and investigates unknown documents with explainable AI signals.</p><div class="status-row"><span class="pill">● Service registry online</span><span class="pill">ECDSA P-256 sealing</span><span class="pill">Private SQLite registry</span><span class="pill">Explainable AI forensics</span></div><div class="signal-grid"><div class="signal"><b>{owner_stats['documents']}</b><span>issued documents</span></div><div class="signal"><b>{owner_stats['audit_events']}</b><span>audit events</span></div><div class="signal"><b>3 layers</b><span>crypto · registry · AI</span></div></div></div>""", unsafe_allow_html=True)
+st.markdown("""<div class="help"><b>Core workspace — Seal &amp; Verify:</b> Issue cryptographically signed PDF, Word, or image files and validate them against the private registry. Need to inspect an unsealed scan or screenshot? Use <b>AI Forensics · Analyze Unverified →</b> in the top bar.</div>""", unsafe_allow_html=True)
+st.caption("Supported: PDF, Word (.docx), PNG, JPG, JPEG (up to 20 MB). Your document stays local unless you explicitly enable optional public-reference lookup in AI Forensics.")
 
 seal_panel, verify_panel = st.columns(2, gap="large")
 with seal_panel:
@@ -240,64 +375,13 @@ with verify_panel:
                 if visual["regions"]: st.json({"different_regions": visual["regions"]})
             else: st.info(visual["reason"])
             if result.get("detector_regions"): st.warning("The tamper detector also found region(s) for human review.")
-        certificate = build_verification_pdf(result, getattr(verify_upload, "name", "submitted-file"))
+        certificate = build_verification_pdf(result, result.get("submitted_name") or getattr(verify_upload, "name", "submitted-file"))
         st.download_button("Download verification certificate (PDF)", certificate,
                            file_name="docguard-verification-certificate.pdf", mime="application/pdf",
                            type="primary", use_container_width=True)
-        st.caption("This short certificate explains the cryptographic, registry, visual, and AI checks used for this result.")
-        with st.expander("Technical details"): st.json(result)
-
-st.divider()
-st.markdown("""<div class="analysis-banner"><div class="module-kicker">Investigation workspace</div><h2>Analyze an unverified file</h2><p>For scans, screenshots, unknown documents, or files not issued by DocGuard. The detector looks for local rendering irregularities, maps areas that need attention, and helps a person decide what to check next.</p></div>""", unsafe_allow_html=True)
-review_left, review_right = st.columns([3, 2], gap="large")
-with review_left:
-    with st.container(border=True):
-        st.markdown("<div class='module-kicker'>AI and document forensics</div>", unsafe_allow_html=True)
-        review_upload = st.file_uploader("Choose an unverified PDF, Word document, or image", type=SUPPORTED, key="review_upload")
-        risk = st.radio("Document sensitivity", ["low", "high"], horizontal=True, help="High sensitivity keeps the result conservative and directs clean files to human review.")
-        if too_large(review_upload): st.error(f"Choose a file smaller than {MAX_UPLOAD_MB} MB.")
-        elif review_upload and st.button("Analyze unverified file", type="primary", use_container_width=True):
-            try:
-                raw_path = save_upload(review_upload); visual_path, note = page_image(raw_path); probability, _, regions = detect_image(visual_path)
-                overlay = temporary_path(".png"); evidence = explain_regions(visual_path, regions)
-                probability_overlay(visual_path, probability, regions, overlay)
-                st.session_state["review"] = {"original": visual_path.read_bytes(), "overlay": overlay.read_bytes(), "note": note, "evidence": evidence, "decision": decide("ABSENT", bool(regions), risk), "name": review_upload.name,
-                                              "max_probability": float(probability.max()), "review_regions": len(regions), "public_text": extract_public_text(raw_path)}
-                st.session_state.pop("web_evidence", None)
-            except FileNotFoundError: st.error("The trained detector is missing. Run `python -m docguard.cli all --quick` first.")
-            except Exception as error: st.error(f"DocGuard could not analyze this file: {error}")
-review = st.session_state.get("review")
-with review_right:
-    with st.container(border=True):
-        st.markdown("<div class='module-kicker'>Optional corroboration</div>", unsafe_allow_html=True)
-        st.subheader("Public evidence lookup")
-        st.write("Search for possible public references using a short readable text snippet. The document file itself is never uploaded to the web.")
-        public_ok = st.checkbox("I understand and allow a short extracted text snippet to be searched on the public internet.", key="public_ok")
-        if review and public_ok and st.button("Find possible public references", use_container_width=True):
-            st.session_state["web_evidence"] = public_web_lookup(str(review.get("public_text", "")))
-        web = st.session_state.get("web_evidence")
-        if web:
-            if not web["performed"]: st.warning(web["reason"])
-            else:
-                st.caption(f"Search query sent: {web['query']}")
-                if web["results"]:
-                    for item in web["results"]:
-                        st.markdown(f"- [{item['title']}]({item['url']})")
-                else: st.info("No matching public references were found. This does not prove the document is false.")
-                st.caption("Use these links as leads for a reviewer only. A match does not prove authenticity; no match does not prove fraud.")
-
-if review:
-    with review_left:
-        if review["note"]: st.info(review["note"])
-        before, after = st.columns(2); before.image(review["original"], caption="Page used for analysis", use_container_width=True); after.image(review["overlay"], caption="AI probability heatmap and accepted review regions", use_container_width=True)
-        st.caption(f"Model maximum tamper probability: {review['max_probability']:.1%}. Accepted local review regions: {review['review_regions']}. Blue/green is lower model probability; yellow/red is higher probability. Only red boxes are regions accepted for review.")
-        assessment_title, assessment_detail = ai_assessment(review["review_regions"], review["max_probability"])
-        if review["review_regions"]: st.warning(f"{assessment_title}. {assessment_detail}")
-        else: st.info(f"{assessment_title}. {assessment_detail}")
-        if review["decision"] == "ACCEPT": st.success("Decision: ACCEPT at this prototype threshold.")
-        else: st.warning("Decision: HUMAN REVIEW — inspect the evidence before accepting this document.")
-        report = {"tool": "DocGuard synthetic research prototype", "input_file": review["name"], "decision": review["decision"], "evidence": review["evidence"], "limitation": "AI evidence supports human review; it does not prove forgery."}
-        st.download_button("Download review report (JSON)", json.dumps(report, indent=2), file_name="docguard-review-report.json", mime="application/json")
+        st.caption("This certificate includes document metadata, SHA-256 hashes, side-by-side page previews, and all verification checks.")
+        with st.expander("Technical details"):
+            st.json({k: v for k, v in result.items() if k not in {"submitted_preview", "reference_preview"}})
 
 st.markdown("<p class='small'>Prototype storage: <code>service_data/docguard_registry.sqlite</code>. Back up this service database; it holds the private records used to verify issued files.</p>", unsafe_allow_html=True)
 render_how_it_works_strip()
