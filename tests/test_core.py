@@ -32,6 +32,13 @@ def test_owner_registry_metadata_and_audit(tmp_path):
  registry.register(manifest,'example.pdf',b'');registry.log_event('SEALED','owner-test','example.pdf','ISSUED','test')
  assert registry.statistics()['documents']==1 and registry.statistics()['audit_events']==1
  assert registry.list_documents()[0]['original_name']=='example.pdf' and registry.list_events()[0]['outcome']=='ISSUED'
+def test_user_profile_and_owned_document_list(tmp_path):
+ registry=ServiceRegistry(tmp_path/'service'/'registry.sqlite');manifest={'doc_id':'profile-test','sha256':'abc'}
+ registry.register(manifest,'original-report.pdf',b'',owner_id='person@example.com',owner_name='Person')
+ registry.save_profile('person@example.com','Person','Document researcher',b'image','image/png')
+ assert registry.get_profile('person@example.com')['display_name']=='Person'
+ assert registry.list_documents_for_owner('person@example.com')[0]['original_name']=='original-report.pdf'
+ assert not registry.list_documents_for_owner('other@example.com')
 def test_normal_image_carries_docguard_id(tmp_path):
  import uuid
  original=tmp_path/'photo.png';cv2.imwrite(str(original),np.full((240,240,3),255,np.uint8));doc_id=str(uuid.uuid4());sealed=stamp_image_document_id(original,doc_id)

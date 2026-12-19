@@ -17,7 +17,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import streamlit as st
-from app.auth import render_account_controls, require_authentication
+from app.auth import current_user_profile, render_account_controls, require_authentication
 from app.creator_components import (creator_css, creator_view_requested,
                                     render_creator_dashboard, render_creator_strip,
                                     render_how_it_works_strip,
@@ -121,8 +121,10 @@ from docguard.registry import (ServiceRegistry, compare_visual_reference, docume
 from docguard.seal import keygen, seal_file, seal_pdf, verify_file
 from docguard.verification_report import build_verification_pdf
 from docguard.web_evidence import public_web_lookup
+from app.profile_components import render_profile_dashboard
 
 REGISTRY = ServiceRegistry(SERVICE_DATA_DIR / "docguard_registry.sqlite")
+CURRENT_USER = current_user_profile()
 
 
 def render_application_navigation(active: str = "home") -> None:
@@ -134,7 +136,7 @@ def render_application_navigation(active: str = "home") -> None:
     .dg-top-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.15rem 0 1.15rem;padding:.66rem .8rem .66rem 1rem;border:1px solid rgba(14,102,126,.16);border-radius:16px;background:rgba(255,255,255,.65);box-shadow:0 8px 24px rgba(8,41,65,.05);backdrop-filter:blur(14px)}.dg-brand{display:inline-flex;align-items:center;gap:.5rem;color:#092c4a;text-decoration:none;font-weight:800;font-size:1rem}.dg-logo{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:linear-gradient(135deg,#0c7582,#0d466a);color:#fff;font:700 .63rem 'DM Mono',monospace}.dg-nav-actions{display:flex;align-items:center;gap:.8rem}.dg-nav-primary{padding:.48rem .78rem;border:1px solid rgba(13,123,133,.28);border-radius:10px;background:linear-gradient(120deg,#0b6d7a,#0c8790);color:#fff!important;text-decoration:none;font-size:.78rem;font-weight:800;box-shadow:0 5px 13px rgba(10,105,120,.16)}.dg-nav-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.dg-nav-link{color:#176878!important;text-decoration:none;font-size:.78rem;font-weight:800}.dg-nav-link:hover{text-decoration:underline;text-underline-offset:4px}@media(max-width:620px){.dg-top-nav{align-items:flex-start;flex-direction:column}.dg-nav-actions{width:100%;justify-content:space-between}}
     </style>""", unsafe_allow_html=True)
     st.markdown(
-        f"<nav class='dg-top-nav' aria-label='DocGuard navigation'><a class='dg-brand' href='?view=home' target='_self'><span class='dg-logo'>DG</span>DocGuard</a><div class='dg-nav-actions'>{forensics}<a class='dg-nav-link' href='?view=creators' target='_self'>Creators</a><a class='dg-nav-link' href='?view=how-it-works' target='_self'>How it works</a></div></nav>",
+        f"<nav class='dg-top-nav' aria-label='DocGuard navigation'><a class='dg-brand' href='?view=home' target='_self'><span class='dg-logo'>DG</span>DocGuard</a><div class='dg-nav-actions'>{forensics}<a class='dg-nav-link' href='?view=creators' target='_self'>Creators</a><a class='dg-nav-link' href='?view=how-it-works' target='_self'>How it works</a><a class='dg-nav-link' href='?view=profile' target='_self'>Profile</a></div></nav>",
         unsafe_allow_html=True,
     )
 
@@ -238,7 +240,7 @@ def issue_normal_file(upload: object) -> dict[str, object]:
         download_name = f"{Path(original_name).stem}.sealed{source.suffix}"
     manifest = json.loads(Path(f"{issued}.seal.json").read_text())
     visual_path, note = page_image(issued)
-    REGISTRY.register(manifest, original_name, visual_path.read_bytes())
+    REGISTRY.register(manifest, original_name, visual_path.read_bytes(), CURRENT_USER["id"], CURRENT_USER["name"])
     REGISTRY.log_event("SEALED", manifest["doc_id"], original_name, "ISSUED", f"Issued normal {issued.suffix.lower()} file")
     return {"document": issued.read_bytes(), "name": download_name, "doc_id": doc_id, "note": note}
 
@@ -394,6 +396,12 @@ def render_analyze_page() -> None:
     render_how_it_works_strip()
     render_creator_strip()
 
+
+if st.query_params.get("view") == "profile":
+    render_application_navigation(active="profile")
+    render_profile_dashboard(REGISTRY, CURRENT_USER)
+    render_creator_strip()
+    st.stop()
 
 if st.query_params.get("view") == "analyze":
     render_analyze_page()

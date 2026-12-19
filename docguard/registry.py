@@ -39,7 +39,26 @@ class ServiceRegistry:
                     original_name TEXT NOT NULL,
                     visual_reference BLOB,
                     visual_hash TEXT,
+                    owner_id TEXT,
+                    owner_name TEXT,
                     created_at TEXT NOT NULL
+                )"""
+            )
+            # Safe migration for registries created before user profiles existed.
+            columns = {row[1] for row in con.execute("PRAGMA table_info(documents)")}
+            if "owner_id" not in columns:
+                con.execute("ALTER TABLE documents ADD COLUMN owner_id TEXT")
+            if "owner_name" not in columns:
+                con.execute("ALTER TABLE documents ADD COLUMN owner_name TEXT")
+            con.execute("CREATE INDEX IF NOT EXISTS documents_owner_id_idx ON documents(owner_id)")
+            con.execute(
+                """CREATE TABLE IF NOT EXISTS user_profiles (
+                    owner_id TEXT PRIMARY KEY,
+                    display_name TEXT NOT NULL,
+                    bio TEXT NOT NULL DEFAULT '',
+                    photo BLOB,
+                    photo_mime TEXT,
+                    updated_at TEXT NOT NULL
                 )"""
             )
             con.execute(
@@ -57,15 +76,17 @@ class ServiceRegistry:
     def _connection(self) -> sqlite3.Connection:
         return sqlite3.connect(self.path)
 
-    def register(self, manifest: dict[str, Any], original_name: str, visual_reference: bytes | None) -> None:
+    def register(self, manifest: dict[str, Any], original_name: str, visual_reference: bytes | None,
+                 owner_id: str | None = None, owner_name: str | None = None) -> None:
         """Store issuer evidence privately under its opaque document ID."""
         visual_hash = average_hash_bytes(visual_reference) if visual_reference else None
         with self._connection() as con:
             con.execute(
                 """INSERT OR REPLACE INTO documents
-                (doc_id, manifest_json, original_name, visual_reference, visual_hash, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)""",
-                (manifest["doc_id"], json.dumps(manifest), original_name, visual_reference, visual_hash, utc_now()),
+                (doc_id, manifest_json, original_name, visual_reference, visual_hash, owner_id, owner_name, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (manifest["doc_id"], json.dumps(manifest), original_name, visual_reference, visual_hash,
+                 owner_id, owner_name, utc_now()),
             )
 
     def get(self, doc_id: str) -> dict[str, Any] | None:
@@ -92,6 +113,37 @@ class ServiceRegistry:
             rows = con.execute("SELECT doc_id,original_name,created_at,visual_reference FROM documents ORDER BY created_at DESC LIMIT ?", (limit,)).fetchall()
         return [{"document_id": row[0], "original_name": row[1], "sealed_at": row[2],
                  "visual_reference_kb": round(len(row[3] or b"") / 1024, 1)} for row in rows]
+
+    def list_documents_for_owner(self, owner_id: str, limit: int = 100) -> list[dict[str, Any]]:
+        """Return only the issuing user's non-sensitive document metadata."""
+        with self._connection() as con:
+            rows = con.execute(
+                "SELECT doc_id, original_name, created_at FROM documents WHERE owner_id=? ORDER BY created_at DESC LIMIT ?",
+                (owner_id, limit),
+            ).fetchall()
+        return [{"document_id": row[0], "original_name": row[1], "sealed_at": row[2]} for row in rows]
+
+    def get_profile(self, owner_id: str) -> dict[str, Any] | None:
+        with self._connection() as con:
+            row = con.execute("SELECT display_name,bio,photo,photo_mime,updated_at FROM user_profiles WHERE owner_id=?", (owner_id,)).fetchone()
+        if row is None:
+            return None
+        return {"display_name": row[0], "bio": row[1], "photo": row[2], "photo_mime": row[3], "updated_at": row[4]}
+
+    def save_profile(self, owner_id: str, display_name: str, bio: str, photo: bytes | None = None,
+                     photo_mime: str | None = None) -> None:
+        """Upsert optional public profile fields for the authenticated issuer."""
+        with self._connection() as con:
+            previous = con.execute("SELECT photo,photo_mime FROM user_profiles WHERE owner_id=?", (owner_id,)).fetchone()
+            if photo is None and previous:
+                photo, photo_mime = previous
+            con.execute(
+                """INSERT INTO user_profiles (owner_id,display_name,bio,photo,photo_mime,updated_at)
+                VALUES (?,?,?,?,?,?) ON CONFLICT(owner_id) DO UPDATE SET
+                display_name=excluded.display_name,bio=excluded.bio,photo=excluded.photo,
+                photo_mime=excluded.photo_mime,updated_at=excluded.updated_at""",
+                (owner_id, display_name, bio, photo, photo_mime, utc_now()),
+            )
 
     def list_events(self, limit: int = 100) -> list[dict[str, Any]]:
         with self._connection() as con:

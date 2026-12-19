@@ -56,6 +56,23 @@ def _google_user() -> object | None:
     return user if user is not None and getattr(user, "is_logged_in", False) else None
 
 
+def current_user_profile() -> dict[str, str]:
+    """Return a stable issuer identity without exposing OAuth tokens.
+
+    Google provides a verified email for the configured OIDC scope. The local
+    development fallback is deliberately separate, so development documents
+    never become visible under a real user's account after deployment.
+    """
+    user = _google_user()
+    if not user:
+        return {"id": "local-development", "name": "Local development user"}
+    getter = getattr(user, "get", None)
+    email = str(getter("email", "") if getter else getattr(user, "email", "")).strip().lower()
+    subject = str(getter("sub", "") if getter else getattr(user, "sub", "")).strip()
+    name = str(getter("name", "") if getter else getattr(user, "name", "")).strip()
+    return {"id": email or subject or "google-user", "name": name or email or "Google user"}
+
+
 def _twilio_verify(path: str, values: dict[str, str]) -> dict[str, object]:
     """Send a request to Twilio Verify. Phone numbers and OTPs are not logged."""
     account_sid = _setting("TWILIO_ACCOUNT_SID")
