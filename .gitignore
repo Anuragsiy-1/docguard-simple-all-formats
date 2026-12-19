@@ -30,6 +30,10 @@ models/
 *.pt
 *.pth
 *.onnx
+# The compact reviewed synthetic detector checkpoint is required by the deployed
+# AI Forensics demo. Keep every other model artifact out of source control.
+!models/
+!models/best.pt
 results/
 work/
 *.sealed.pdf
