@@ -402,9 +402,6 @@ if st.query_params.get("view") == "analyze":
 
 owner_stats = REGISTRY.statistics()
 render_application_navigation(active="home")
-st.markdown(f"""<div class="hero"><div class="eyebrow">Document Integrity Platform</div><h1>Trust the document.<br/>Inspect the evidence.</h1><p>DocGuard seals original documents with cryptographic evidence, validates issued files through a private registry, and investigates unknown documents with explainable AI signals.</p><div class="status-row"><span class="pill">● Service registry online</span><span class="pill">ECDSA P-256 sealing</span><span class="pill">Private SQLite registry</span><span class="pill">Explainable AI forensics</span></div><div class="signal-grid"><div class="signal"><b>{owner_stats['documents']}</b><span>issued documents</span></div><div class="signal"><b>{owner_stats['audit_events']}</b><span>audit events</span></div><div class="signal"><b>3 layers</b><span>crypto · registry · AI</span></div></div></div>""", unsafe_allow_html=True)
-st.markdown("""<div class="help"><b>Core workspace — Seal &amp; Verify:</b> Issue cryptographically signed PDF, Word, or image files and validate them against the private registry. Need to inspect an unsealed scan or screenshot? Use <b>AI Forensics · Analyze Unverified →</b> in the top bar.</div>""", unsafe_allow_html=True)
-st.caption("Supported: PDF, Word (.docx), PNG, JPG, JPEG (up to 20 MB). Your document stays local unless you explicitly enable optional public-reference lookup in AI Forensics.")
 
 seal_panel, verify_panel = st.columns(2, gap="large")
 with seal_panel:
@@ -464,6 +461,9 @@ with verify_panel:
                 )
             st.json(safe_details)
 
+st.markdown(f"""<div class="hero"><div class="eyebrow">Document Integrity Platform</div><h1>Trust the document.<br/>Inspect the evidence.</h1><p>DocGuard seals original documents with cryptographic evidence, validates issued files through a private registry, and investigates unknown documents with explainable AI signals.</p><div class="status-row"><span class="pill">● Service registry online</span><span class="pill">ECDSA P-256 sealing</span><span class="pill">Private SQLite registry</span><span class="pill">Explainable AI forensics</span></div><div class="signal-grid"><div class="signal"><b>{owner_stats['documents']}</b><span>issued documents</span></div><div class="signal"><b>{owner_stats['audit_events']}</b><span>audit events</span></div><div class="signal"><b>3 layers</b><span>crypto · registry · AI</span></div></div></div>""", unsafe_allow_html=True)
+st.markdown("""<div class="help"><b>Need deeper inspection?</b> Use <b>AI Forensics →</b> in the top bar for scans, screenshots, and documents not issued by DocGuard. It provides explainable review signals, not a final fraud decision.</div>""", unsafe_allow_html=True)
+st.caption("Supported: PDF, Word (.docx), PNG, JPG, JPEG (up to 20 MB). Your document stays local unless you explicitly enable optional public-reference lookup in AI Forensics.")
 st.markdown("<p class='small'>Prototype storage: <code>service_data/docguard_registry.sqlite</code>. Back up this service database; it holds the private records used to verify issued files.</p>", unsafe_allow_html=True)
 render_how_it_works_strip()
 render_creator_strip()
