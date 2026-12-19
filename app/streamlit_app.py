@@ -66,6 +66,18 @@ div[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"],div[dat
 div[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] *,div[data-testid="stFileUploader"] section * {color:#12384f !important;opacity:1 !important;}
 div[data-testid="stFileUploader"] button {background:#ffffff !important;border:1px solid #6babb5 !important;box-shadow:none !important;}
 div[data-testid="stFileUploader"] button *,div[data-testid="stFileUploader"] button {color:#075c67 !important;font-weight:800 !important;}
+/* Android browsers can apply their dark form-control palette inside Streamlit widgets.
+   Keep the Seal and Verify workspace light and legible on phones. */
+@media (max-width:700px){
+  [data-testid="stAppViewContainer"],[data-testid="stMain"]{color-scheme:light !important;}
+  div[data-testid="stVerticalBlockBorderWrapper"]{background:#ffffff !important;border-color:#9dbdc9 !important;}
+  div[data-testid="stVerticalBlockBorderWrapper"] h1,div[data-testid="stVerticalBlockBorderWrapper"] h2,div[data-testid="stVerticalBlockBorderWrapper"] h3,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHeading"] *{color:#082f49 !important;opacity:1 !important;}
+  div[data-testid="stVerticalBlockBorderWrapper"] p,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] *,div[data-testid="stVerticalBlockBorderWrapper"] label{color:#163f57 !important;opacity:1 !important;text-shadow:none !important;}
+  div[data-testid="stFileUploader"],div[data-testid="stFileUploaderDropzone"],div[data-testid="stFileUploader"] section{background:#edf8fb !important;color:#12384f !important;border-color:#579daa !important;}
+  div[data-testid="stFileUploaderDropzone"] *,div[data-testid="stFileUploader"] section *{color:#12384f !important;opacity:1 !important;}
+  div[data-testid="stFileUploaderDropzone"] button,div[data-testid="stFileUploader"] button{background:#ffffff !important;color:#075c67 !important;border:1px solid #4f98a5 !important;}
+  div[data-testid="stFileUploaderDropzone"] button *,div[data-testid="stFileUploader"] button *{color:#075c67 !important;}
+}
 div.stButton>button,div.stDownloadButton>button {border-radius:12px;font-weight:700;min-height:2.8rem;transition:transform .16s ease,box-shadow .16s ease;}
 div.stButton>button[kind="primary"],div.stDownloadButton>button[kind="primary"] {background:linear-gradient(110deg,#0f766e 0%,#0e7490 52%,#4338ca 100%);border:0;box-shadow:0 8px 20px rgba(14,116,144,.22);}
 div.stButton>button[kind="primary"]:hover,div.stDownloadButton>button[kind="primary"]:hover {transform:translateY(-1px);box-shadow:0 12px 24px rgba(67,56,202,.26);}
