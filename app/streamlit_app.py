@@ -56,11 +56,16 @@ header[data-testid="stHeader"] {background:rgba(0,0,0,0);}
 div[data-testid="stVerticalBlockBorderWrapper"] {border:1px solid #c8dce6;border-radius:20px;box-shadow:0 10px 28px rgba(15,23,42,.07);background:linear-gradient(160deg,#ffffff 0%,#f7fbfd 100%);transition:box-shadow .2s ease,border-color .2s ease;}
 div[data-testid="stVerticalBlockBorderWrapper"]:hover {border-color:#b8d5e0;box-shadow:0 14px 34px rgba(13,127,136,.08);}
 div[data-testid="stVerticalBlockBorderWrapper"] h1,div[data-testid="stVerticalBlockBorderWrapper"] h2,div[data-testid="stVerticalBlockBorderWrapper"] h3 {color:#082f49 !important;font-weight:800 !important;}
-div[data-testid="stVerticalBlockBorderWrapper"] p,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] {color:#24475d;}
+div[data-testid="stVerticalBlockBorderWrapper"] p,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] {color:#24475d !important;}
+div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] p,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] li,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] span {color:#24475d !important;opacity:1 !important;}
+div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHeading"] *,div[data-testid="stVerticalBlockBorderWrapper"] .stSubheader * {color:#082f49 !important;opacity:1 !important;}
 div[data-testid="stVerticalBlockBorderWrapper"] label,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stWidgetLabel"] p {color:#12384f !important;font-weight:700 !important;}
 div[data-testid="stVerticalBlockBorderWrapper"] small {color:#486579 !important;}
 div[data-testid="stFileUploader"] {border:1.5px dashed #6babb5;border-radius:14px;padding:.35rem;background:#f7fcfe;color:#102f43;}
-div[data-testid="stFileUploader"] section,div[data-testid="stFileUploader"] button {color:#12384f;}
+div[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"],div[data-testid="stFileUploader"] section {background:#edf8fb !important;border-color:#6babb5 !important;}
+div[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] *,div[data-testid="stFileUploader"] section * {color:#12384f !important;opacity:1 !important;}
+div[data-testid="stFileUploader"] button {background:#ffffff !important;border:1px solid #6babb5 !important;box-shadow:none !important;}
+div[data-testid="stFileUploader"] button *,div[data-testid="stFileUploader"] button {color:#075c67 !important;font-weight:800 !important;}
 div.stButton>button,div.stDownloadButton>button {border-radius:12px;font-weight:700;min-height:2.8rem;transition:transform .16s ease,box-shadow .16s ease;}
 div.stButton>button[kind="primary"],div.stDownloadButton>button[kind="primary"] {background:linear-gradient(110deg,#0f766e 0%,#0e7490 52%,#4338ca 100%);border:0;box-shadow:0 8px 20px rgba(14,116,144,.22);}
 div.stButton>button[kind="primary"]:hover,div.stDownloadButton>button[kind="primary"]:hover {transform:translateY(-1px);box-shadow:0 12px 24px rgba(67,56,202,.26);}

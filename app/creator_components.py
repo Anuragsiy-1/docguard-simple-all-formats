@@ -173,12 +173,12 @@ def creator_css() -> str:
     .creator-box{padding:1.1rem 1.2rem;border-radius:18px;background:rgba(255,255,255,.075);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
     .creator-box h3{margin:0 0 .6rem;font-size:.82rem;color:#fb7185;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
     .creator-ak .creator-box h3{color:#a5b4fc}
-    .creator-box p{margin:0 0 .55rem;color:#f1f5f9;font-size:.84rem;line-height:1.58}
+    .creator-box p{margin:0 0 .55rem;color:#ffffff;font-size:.84rem;line-height:1.58}
     .creator-box ul{margin:0;padding-left:1.1rem;color:#dce7f1;font-size:.83rem;line-height:1.58}
     .creator-box li{margin-bottom:.36rem}
     .skill-tags{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:.65rem}
-    .skill-tag{padding:.26rem .64rem;border-radius:999px;background:rgba(225,29,72,.14);border:1px solid rgba(251,113,133,.32);color:#fecdd3;font-size:.73rem;font-weight:600;backdrop-filter:blur(8px)}
-    .creator-ak .skill-tag{background:rgba(99,102,241,.16);border-color:rgba(165,180,252,.32);color:#e0e7ff}
+    .skill-tag{padding:.26rem .64rem;border-radius:999px;background:rgba(225,29,72,.22);border:1px solid rgba(251,113,133,.46);color:#fff1f2;font-size:.73rem;font-weight:700;backdrop-filter:blur(8px)}
+    .creator-ak .skill-tag{background:rgba(99,102,241,.24);border-color:rgba(165,180,252,.46);color:#f1f5ff}
     .creator-note{padding:1.1rem 1.3rem;border-radius:16px;background:rgba(255,255,255,.08);backdrop-filter:blur(14px);border:1px solid rgba(251,113,133,.28);color:#edf4fa;line-height:1.6;font-size:.88rem;margin:0}
 
     @media(max-width:900px){.mindmap-branches{grid-template-columns:repeat(2,1fr)}.mindmap-rail{display:none}.mm-node:before{display:none}.creator-cols{grid-template-columns:1fr}}
