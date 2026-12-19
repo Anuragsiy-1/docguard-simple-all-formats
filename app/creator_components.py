@@ -260,7 +260,6 @@ def analyze_view_requested() -> bool:
 
 def render_workflow_dashboard() -> None:
     """Show the project mind map, architecture, format matrix, and technology stack."""
-    st.markdown(creator_css(), unsafe_allow_html=True)
     render_top_navigation(active="how-it-works")
     st.markdown(
         "<nav aria-label='How it works navigation'><a class='creator-back' href='?view=home' target='_self'>← Back to Seal &amp; Verify</a></nav>",
@@ -335,7 +334,6 @@ def render_creator_dashboard() -> None:
     """Render dedicated, detailed sections for each creator and their AKTU major project background."""
     email = _creator_email()
     co_creator = _co_creator_name()
-    st.markdown(creator_css(), unsafe_allow_html=True)
     render_top_navigation(active="creators")
     st.markdown(
         "<nav aria-label='Creator dashboard navigation'><a class='creator-back' href='?view=home' target='_self'>← Back to Seal &amp; Verify</a></nav>",

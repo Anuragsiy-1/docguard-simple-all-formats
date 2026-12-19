@@ -16,18 +16,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-import fitz
 import streamlit as st
-from PIL import Image, ImageDraw, ImageFont
-
-from docguard.detect import detect_image
-from docguard.explain import explain_regions, probability_overlay
-from docguard.policy import decide
-from docguard.registry import (ServiceRegistry, compare_visual_reference, document_id_from_file,
-                               embed_docx_document_id, stamp_image_document_id)
-from docguard.seal import keygen, seal_file, seal_pdf, verify_file
-from docguard.verification_report import build_verification_pdf
-from docguard.web_evidence import public_web_lookup
 from app.auth import render_account_controls, require_authentication
 from app.creator_components import (creator_css, creator_view_requested,
                                     render_creator_dashboard, render_creator_strip,
@@ -38,7 +27,6 @@ MAX_UPLOAD_MB = 20
 SUPPORTED = ["pdf", "docx", "png", "jpg", "jpeg"]
 SERVICE_DATA_DIR = Path(os.getenv("DOCGUARD_SERVICE_DATA_DIR", "service_data"))
 KEYS_DIR = Path(os.getenv("DOCGUARD_KEYS_DIR", "keys"))
-REGISTRY = ServiceRegistry(SERVICE_DATA_DIR / "docguard_registry.sqlite")
 
 st.set_page_config(page_title="DocGuard", page_icon="🛡️", layout="wide")
 st.markdown("""<style>
@@ -118,6 +106,23 @@ if creator_view_requested():
 if workflow_view_requested():
     render_workflow_dashboard()
     st.stop()
+
+# The Creator and How-it-works routes above are intentionally independent of
+# the AI/document stack. Avoid importing PyTorch, OpenCV, and the SQLite
+# registry when the visitor only opens a static project-information page.
+import fitz
+from PIL import Image, ImageDraw, ImageFont
+
+from docguard.detect import detect_image
+from docguard.explain import explain_regions, probability_overlay
+from docguard.policy import decide
+from docguard.registry import (ServiceRegistry, compare_visual_reference, document_id_from_file,
+                               embed_docx_document_id, stamp_image_document_id)
+from docguard.seal import keygen, seal_file, seal_pdf, verify_file
+from docguard.verification_report import build_verification_pdf
+from docguard.web_evidence import public_web_lookup
+
+REGISTRY = ServiceRegistry(SERVICE_DATA_DIR / "docguard_registry.sqlite")
 
 
 def render_application_navigation(active: str = "home") -> None:
