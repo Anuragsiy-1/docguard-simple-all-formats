@@ -149,12 +149,12 @@ def creator_css() -> str:
     .creators-hero:after{content:'';position:absolute;top:-40%;right:-8%;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(225,29,72,.30),transparent 68%);pointer-events:none}
     .creators-hero .eyebrow{color:#fb7185;letter-spacing:.12em}
     .creators-hero h1{margin:0;color:#ffffff;font-size:2.6rem;letter-spacing:-1.4px;font-weight:800;position:relative}
-    .creators-hero p{max-width:650px;margin:.6rem 0 0;color:rgba(226,232,240,.78);font-size:1rem;line-height:1.68;position:relative}
+    .creators-hero p{max-width:650px;margin:.6rem 0 0;color:#e5eef7;font-size:1rem;line-height:1.68;position:relative}
 
     .creator-profile{padding:1.75rem;border-radius:24px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 22px 54px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10);margin-bottom:1.45rem;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;position:relative;overflow:hidden}
     .creator-profile:hover{transform:translateY(-3px);box-shadow:0 28px 64px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
-    .creator-ay{background:radial-gradient(circle at 95% 8%,rgba(225,29,72,.24),transparent 42%),radial-gradient(circle at 5% 95%,rgba(127,29,29,.22),transparent 40%),rgba(10,10,18,.68);border:1px solid rgba(251,113,133,.22);border-top:1.5px solid rgba(244,63,94,.52)}
-    .creator-ak{background:radial-gradient(circle at 95% 8%,rgba(129,140,248,.22),transparent 42%),radial-gradient(circle at 5% 95%,rgba(159,18,57,.22),transparent 40%),rgba(9,11,22,.68);border:1px solid rgba(165,180,252,.22);border-top:1.5px solid rgba(129,140,248,.48)}
+    .creator-ay{background:radial-gradient(circle at 95% 8%,rgba(225,29,72,.24),transparent 42%),radial-gradient(circle at 5% 95%,rgba(127,29,29,.22),transparent 40%),rgba(10,10,18,.84);border:1px solid rgba(251,113,133,.30);border-top:1.5px solid rgba(244,63,94,.60)}
+    .creator-ak{background:radial-gradient(circle at 95% 8%,rgba(129,140,248,.22),transparent 42%),radial-gradient(circle at 5% 95%,rgba(159,18,57,.22),transparent 40%),rgba(9,11,22,.84);border:1px solid rgba(165,180,252,.30);border-top:1.5px solid rgba(129,140,248,.56)}
 
     .creator-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;padding-bottom:1.2rem;border-bottom:1px solid rgba(255,255,255,.09)}
     .creator-id{display:flex;align-items:center;gap:1rem}
@@ -163,23 +163,23 @@ def creator_css() -> str:
     .creator-role{font-family:'DM Mono',monospace;color:#fda4af;text-transform:uppercase;letter-spacing:.09em;font-size:.7rem;font-weight:600}
     .creator-ak .creator-role{color:#c7d2fe}
     .creator-head h2{color:#ffffff;margin:.2rem 0 .22rem;font-size:1.52rem;letter-spacing:-.5px}
-    .creator-sub{color:rgba(203,213,225,.72);font-size:.84rem;margin:0}
+    .creator-sub{color:#d7e3ee;font-size:.84rem;margin:0}
     .creator-links{display:flex;flex-wrap:wrap;gap:.5rem}
-    .creator-links a{padding:.44rem .82rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;color:#f1f5f9 !important;background:rgba(255,255,255,.06);backdrop-filter:blur(10px);text-decoration:none !important;font-weight:600;font-size:.78rem;transition:all .18s ease}
+    .creator-links a{padding:.44rem .82rem;border:1px solid rgba(255,255,255,.25);border-radius:999px;color:#ffffff !important;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);text-decoration:none !important;font-weight:700;font-size:.78rem;transition:all .18s ease}
     .creator-ay .creator-links a:hover{background:rgba(225,29,72,.24);border-color:rgba(251,113,133,.58);color:#fff !important;box-shadow:0 0 16px rgba(225,29,72,.22)}
     .creator-ak .creator-links a:hover{background:rgba(99,102,241,.26);border-color:rgba(165,180,252,.58);color:#fff !important;box-shadow:0 0 16px rgba(99,102,241,.22)}
 
     .creator-cols{display:grid;grid-template-columns:1.15fr 1fr;gap:1.15rem;margin-top:1.2rem}
-    .creator-box{padding:1.1rem 1.2rem;border-radius:18px;background:rgba(255,255,255,.04);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+    .creator-box{padding:1.1rem 1.2rem;border-radius:18px;background:rgba(255,255,255,.075);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.09)}
     .creator-box h3{margin:0 0 .6rem;font-size:.82rem;color:#fb7185;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
     .creator-ak .creator-box h3{color:#a5b4fc}
     .creator-box p{margin:0 0 .55rem;color:#f1f5f9;font-size:.84rem;line-height:1.58}
-    .creator-box ul{margin:0;padding-left:1.1rem;color:rgba(203,213,225,.82);font-size:.83rem;line-height:1.58}
+    .creator-box ul{margin:0;padding-left:1.1rem;color:#dce7f1;font-size:.83rem;line-height:1.58}
     .creator-box li{margin-bottom:.36rem}
     .skill-tags{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:.65rem}
     .skill-tag{padding:.26rem .64rem;border-radius:999px;background:rgba(225,29,72,.14);border:1px solid rgba(251,113,133,.32);color:#fecdd3;font-size:.73rem;font-weight:600;backdrop-filter:blur(8px)}
     .creator-ak .skill-tag{background:rgba(99,102,241,.16);border-color:rgba(165,180,252,.32);color:#e0e7ff}
-    .creator-note{padding:1.1rem 1.3rem;border-radius:16px;background:rgba(255,255,255,.04);backdrop-filter:blur(14px);border:1px solid rgba(251,113,133,.20);color:rgba(226,232,240,.85);line-height:1.6;font-size:.88rem;margin:0}
+    .creator-note{padding:1.1rem 1.3rem;border-radius:16px;background:rgba(255,255,255,.08);backdrop-filter:blur(14px);border:1px solid rgba(251,113,133,.28);color:#edf4fa;line-height:1.6;font-size:.88rem;margin:0}
 
     @media(max-width:900px){.mindmap-branches{grid-template-columns:repeat(2,1fr)}.mindmap-rail{display:none}.mm-node:before{display:none}.creator-cols{grid-template-columns:1fr}}
     @media(max-width:700px){.creator-strip{margin-left:-1rem;margin-right:-1rem;padding:1rem;align-items:flex-start;flex-direction:column}.workflow-map,.stack-grid,.mindmap-branches{grid-template-columns:1fr}.workflow-step:after{content:'↓';right:auto;left:calc(50% - .75rem);top:auto;bottom:-.82rem}.top-nav{flex-direction:column;align-items:stretch;gap:.65rem;padding:.65rem .75rem}.nav-actions{flex-wrap:wrap;justify-content:flex-start}.brand-divider,.product-meta{display:none}}

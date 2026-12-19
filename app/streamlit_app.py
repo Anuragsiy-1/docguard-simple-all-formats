@@ -53,9 +53,14 @@ header[data-testid="stHeader"] {background:rgba(0,0,0,0);}
 .help {background:linear-gradient(105deg,rgba(240,253,250,.95),rgba(238,242,255,.92) 55%,rgba(255,241,242,.88));padding:1.05rem 1.25rem;border-radius:15px;border:1px solid #d7e4ef;color:#1e3a52;line-height:1.58;box-shadow:0 6px 18px rgba(15,23,42,.035);}
 .module-kicker {font-family:'DM Mono',monospace; font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#0f766e;font-weight:600;margin-bottom:.35rem;}
 .analysis-banner {padding:1.75rem 1.95rem;border-radius:22px;background:radial-gradient(circle at 92% 15%,rgba(244,63,94,.12),transparent 40%),radial-gradient(circle at 10% 85%,rgba(99,102,241,.10),transparent 42%),linear-gradient(120deg,#f8fafc,#eef2ff 52%,#fff1f2);border:1px solid #e2e8f0;margin:.7rem 0 1.2rem;box-shadow:0 10px 26px rgba(15,23,42,.04);}.analysis-banner h2{margin:0;color:#0f172a;font-size:1.7rem;letter-spacing:-.5px;}.analysis-banner p{margin:.48rem 0 0;max-width:760px;color:#475569;line-height:1.6;}
-div[data-testid="stVerticalBlockBorderWrapper"] {border:1px solid #dbe7ef;border-radius:20px;box-shadow:0 10px 28px rgba(15,23,42,.048);background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(248,252,253,.92));transition:box-shadow .2s ease,border-color .2s ease;}
+div[data-testid="stVerticalBlockBorderWrapper"] {border:1px solid #c8dce6;border-radius:20px;box-shadow:0 10px 28px rgba(15,23,42,.07);background:linear-gradient(160deg,#ffffff 0%,#f7fbfd 100%);transition:box-shadow .2s ease,border-color .2s ease;}
 div[data-testid="stVerticalBlockBorderWrapper"]:hover {border-color:#b8d5e0;box-shadow:0 14px 34px rgba(13,127,136,.08);}
-div[data-testid="stFileUploader"] {border:1.5px dashed #93c5cc;border-radius:14px;padding:.35rem;background:linear-gradient(145deg,#f8fdff,#f5f8fd);}
+div[data-testid="stVerticalBlockBorderWrapper"] h1,div[data-testid="stVerticalBlockBorderWrapper"] h2,div[data-testid="stVerticalBlockBorderWrapper"] h3 {color:#082f49 !important;font-weight:800 !important;}
+div[data-testid="stVerticalBlockBorderWrapper"] p,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] {color:#24475d;}
+div[data-testid="stVerticalBlockBorderWrapper"] label,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stWidgetLabel"] p {color:#12384f !important;font-weight:700 !important;}
+div[data-testid="stVerticalBlockBorderWrapper"] small {color:#486579 !important;}
+div[data-testid="stFileUploader"] {border:1.5px dashed #6babb5;border-radius:14px;padding:.35rem;background:#f7fcfe;color:#102f43;}
+div[data-testid="stFileUploader"] section,div[data-testid="stFileUploader"] button {color:#12384f;}
 div.stButton>button,div.stDownloadButton>button {border-radius:12px;font-weight:700;min-height:2.8rem;transition:transform .16s ease,box-shadow .16s ease;}
 div.stButton>button[kind="primary"],div.stDownloadButton>button[kind="primary"] {background:linear-gradient(110deg,#0f766e 0%,#0e7490 52%,#4338ca 100%);border:0;box-shadow:0 8px 20px rgba(14,116,144,.22);}
 div.stButton>button[kind="primary"]:hover,div.stDownloadButton>button[kind="primary"]:hover {transform:translateY(-1px);box-shadow:0 12px 24px rgba(67,56,202,.26);}
