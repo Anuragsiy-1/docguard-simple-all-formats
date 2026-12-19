@@ -67,12 +67,17 @@ def build_verification_pdf(result: dict[str, Any], filename: str) -> bytes:
     original_name = _value(result, "original_name", "Not recorded")
     file_type = _value(result, "file_type", "Not available")
     file_size = _format_size(result.get("file_size_bytes"))
-    submitted_sha = _value(result, "submitted_sha256", "Not available")
-    issued_sha = _value(result, "issued_sha256", "Not available")
-    hash_match = (
-        "EXACT MATCH" if submitted_sha != "Not available" and issued_sha != "Not available" and submitted_sha == issued_sha
-        else ("MISMATCH" if submitted_sha != "Not available" and issued_sha != "Not available" else "Not compared")
-    )
+    submitted_sha = result.get("submitted_sha256")
+    issued_sha = result.get("issued_sha256")
+    if submitted_sha and issued_sha:
+        if submitted_sha == issued_sha:
+            sha_summary = "<font color='#147A43'><b>SHA issued and your file SHA matches well.</b></font>"
+        else:
+            sha_summary = "<font color='#B42318'><b>SHA issued does not match your file SHA.</b></font>"
+    elif issued_sha:
+        sha_summary = "SHA issued (kept private)."
+    else:
+        sha_summary = "No issued SHA found for comparison."
 
     story = [Paragraph("DocGuard Verification Certificate", title), Spacer(1, 2.5*mm)]
     story.append(Paragraph(f"<b>Result: <font color='{status_color.hexval()}'>{escape(status)}</font></b> — {escape(_value(result, 'reason'))}", body))
@@ -85,8 +90,7 @@ def build_verification_pdf(result: dict[str, Any], filename: str) -> bytes:
         [Paragraph("Original issued filename", label), Paragraph(escape(original_name), cell)],
         [Paragraph("Document ID", label), Paragraph(escape(_value(result, "doc_id")), cell)],
         [Paragraph("File type &amp; size", label), Paragraph(escape(f"{file_type} · {file_size}"), cell)],
-        [Paragraph("Scanned SHA-256", label), Paragraph(f"<font face='Courier' size='6.8'>{escape(submitted_sha)}</font>", cell)],
-        [Paragraph("Issued SHA-256", label), Paragraph(f"<font face='Courier' size='6.8'>{escape(issued_sha)}</font>  (<b>{escape(hash_match)}</b>)", cell)],
+        [Paragraph("SHA-256 verification", label), Paragraph(sha_summary, cell)],
         [Paragraph("Verification time", label), Paragraph(f"{float(result.get('seconds', 0)):.3f} seconds", cell)],
         [Paragraph("Certificate generated", label), Paragraph(datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), cell)],
     ]

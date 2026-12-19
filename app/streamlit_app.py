@@ -53,35 +53,58 @@ header[data-testid="stHeader"] {background:rgba(0,0,0,0);}
 .help {background:linear-gradient(105deg,rgba(240,253,250,.95),rgba(238,242,255,.92) 55%,rgba(255,241,242,.88));padding:1.05rem 1.25rem;border-radius:15px;border:1px solid #d7e4ef;color:#1e3a52;line-height:1.58;box-shadow:0 6px 18px rgba(15,23,42,.035);}
 .module-kicker {font-family:'DM Mono',monospace; font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#0f766e;font-weight:600;margin-bottom:.35rem;}
 .analysis-banner {padding:1.75rem 1.95rem;border-radius:22px;background:radial-gradient(circle at 92% 15%,rgba(244,63,94,.12),transparent 40%),radial-gradient(circle at 10% 85%,rgba(99,102,241,.10),transparent 42%),linear-gradient(120deg,#f8fafc,#eef2ff 52%,#fff1f2);border:1px solid #e2e8f0;margin:.7rem 0 1.2rem;box-shadow:0 10px 26px rgba(15,23,42,.04);}.analysis-banner h2{margin:0;color:#0f172a;font-size:1.7rem;letter-spacing:-.5px;}.analysis-banner p{margin:.48rem 0 0;max-width:760px;color:#475569;line-height:1.6;}
-div[data-testid="stVerticalBlockBorderWrapper"] {border:1px solid #c8dce6;border-radius:20px;box-shadow:0 10px 28px rgba(15,23,42,.07);background:linear-gradient(160deg,#ffffff 0%,#f7fbfd 100%);transition:box-shadow .2s ease,border-color .2s ease;}
-div[data-testid="stVerticalBlockBorderWrapper"]:hover {border-color:#b8d5e0;box-shadow:0 14px 34px rgba(13,127,136,.08);}
-div[data-testid="stVerticalBlockBorderWrapper"] h1,div[data-testid="stVerticalBlockBorderWrapper"] h2,div[data-testid="stVerticalBlockBorderWrapper"] h3 {color:#082f49 !important;font-weight:800 !important;}
-div[data-testid="stVerticalBlockBorderWrapper"] p,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] {color:#24475d !important;}
-div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] p,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] li,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] span {color:#24475d !important;opacity:1 !important;}
-div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHeading"] *,div[data-testid="stVerticalBlockBorderWrapper"] .stSubheader * {color:#082f49 !important;opacity:1 !important;}
-div[data-testid="stVerticalBlockBorderWrapper"] label,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stWidgetLabel"] p {color:#12384f !important;font-weight:700 !important;}
-div[data-testid="stVerticalBlockBorderWrapper"] small {color:#486579 !important;}
-div[data-testid="stFileUploader"] {border:1.5px dashed #6babb5;border-radius:14px;padding:.35rem;background:#f7fcfe;color:#102f43;}
-div[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"],div[data-testid="stFileUploader"] section {background:#edf8fb !important;border-color:#6babb5 !important;}
-div[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] *,div[data-testid="stFileUploader"] section * {color:#12384f !important;opacity:1 !important;}
-div[data-testid="stFileUploader"] button {background:#ffffff !important;border:1px solid #6babb5 !important;box-shadow:none !important;}
-div[data-testid="stFileUploader"] button *,div[data-testid="stFileUploader"] button {color:#075c67 !important;font-weight:800 !important;}
-/* Android browsers can apply their dark form-control palette inside Streamlit widgets.
-   Keep the Seal and Verify workspace light and legible on phones. */
-@media (max-width:700px){
-  [data-testid="stAppViewContainer"],[data-testid="stMain"]{color-scheme:light !important;}
-  div[data-testid="stVerticalBlockBorderWrapper"]{background:#ffffff !important;border-color:#9dbdc9 !important;}
-  div[data-testid="stVerticalBlockBorderWrapper"] h1,div[data-testid="stVerticalBlockBorderWrapper"] h2,div[data-testid="stVerticalBlockBorderWrapper"] h3,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHeading"] *{color:#082f49 !important;opacity:1 !important;}
-  div[data-testid="stVerticalBlockBorderWrapper"] p,div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] *,div[data-testid="stVerticalBlockBorderWrapper"] label{color:#163f57 !important;opacity:1 !important;text-shadow:none !important;}
-  div[data-testid="stFileUploader"],div[data-testid="stFileUploaderDropzone"],div[data-testid="stFileUploader"] section{background:#edf8fb !important;color:#12384f !important;border-color:#579daa !important;}
-  div[data-testid="stFileUploaderDropzone"] *,div[data-testid="stFileUploader"] section *{color:#12384f !important;opacity:1 !important;}
-  div[data-testid="stFileUploaderDropzone"] button,div[data-testid="stFileUploader"] button{background:#ffffff !important;color:#075c67 !important;border:1px solid #4f98a5 !important;}
-  div[data-testid="stFileUploaderDropzone"] button *,div[data-testid="stFileUploader"] button *{color:#075c67 !important;}
+/* Lock light color scheme across desktop and mobile browsers (prevents Android/iOS dark mode inversion) */
+:root, html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stApp"] {color-scheme:light !important;forced-color-adjust:none !important;}
+[data-testid="stVerticalBlockBorderWrapper"],
+div[data-testid="stVerticalBlockBorderWrapper"] {border:1px solid #c8dce6 !important;border-radius:20px;box-shadow:0 10px 28px rgba(15,23,42,.07);background:#ffffff !important;background-image:linear-gradient(160deg,#ffffff 0%,#f7fbfd 100%) !important;transition:box-shadow .2s ease,border-color .2s ease;color:#163f57 !important;}
+div[data-testid="stVerticalBlockBorderWrapper"]:hover {border-color:#b8d5e0 !important;box-shadow:0 14px 34px rgba(13,127,136,.08);}
+div[data-testid="stVerticalBlockBorderWrapper"] h1,
+div[data-testid="stVerticalBlockBorderWrapper"] h2,
+div[data-testid="stVerticalBlockBorderWrapper"] h3,
+div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHeading"] *,
+div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHeadingWithActionElements"] *,
+div[data-testid="stVerticalBlockBorderWrapper"] .stSubheader * {color:#082f49 !important;-webkit-text-fill-color:#082f49 !important;opacity:1 !important;text-shadow:none !important;}
+div[data-testid="stVerticalBlockBorderWrapper"] p,
+div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"],
+div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] p,
+div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] li,
+div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] span {color:#163f57 !important;-webkit-text-fill-color:#163f57 !important;opacity:1 !important;text-shadow:none !important;}
+div[data-testid="stVerticalBlockBorderWrapper"] .module-kicker {color:#0f766e !important;-webkit-text-fill-color:#0f766e !important;}
+div[data-testid="stVerticalBlockBorderWrapper"] label,
+div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stWidgetLabel"],
+div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stWidgetLabel"] p,
+div[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stWidgetLabel"] * {color:#12384f !important;-webkit-text-fill-color:#12384f !important;font-weight:700 !important;opacity:1 !important;}
+div[data-testid="stVerticalBlockBorderWrapper"] small {color:#36566b !important;-webkit-text-fill-color:#36566b !important;opacity:1 !important;}
+div[data-testid="stFileUploader"],
+[data-testid="stFileUploader"] {border:1.5px dashed #5c9fab !important;border-radius:14px;padding:.35rem;background:#f4fbfd !important;color:#102f43 !important;color-scheme:light !important;}
+div[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"],
+[data-testid="stFileUploaderDropzone"],
+div[data-testid="stFileUploader"] section {background:#e8f6fa !important;border:1px solid #6babb5 !important;color:#12384f !important;}
+div[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] *,
+[data-testid="stFileUploaderDropzone"] *,
+[data-testid="stFileUploaderDropzoneInstructions"] *,
+div[data-testid="stFileUploader"] section * {color:#12384f !important;-webkit-text-fill-color:#12384f !important;opacity:1 !important;}
+div[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"] svg,
+[data-testid="stFileUploaderDropzone"] svg {fill:#075c67 !important;color:#075c67 !important;}
+div[data-testid="stFileUploader"] button,
+[data-testid="stFileUploaderDropzone"] button,
+[data-testid="stFileUploader"] button[data-testid="stBaseButton-secondary"] {background:#ffffff !important;border:1.5px solid #4f98a5 !important;box-shadow:none !important;color:#075c67 !important;-webkit-text-fill-color:#075c67 !important;}
+div[data-testid="stFileUploader"] button *,
+[data-testid="stFileUploaderDropzone"] button * {color:#075c67 !important;-webkit-text-fill-color:#075c67 !important;font-weight:800 !important;opacity:1 !important;}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * {color:#3d5668 !important;-webkit-text-fill-color:#3d5668 !important;}
+@media (max-width:768px){
+  :root, html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {color-scheme:light !important;forced-color-adjust:none !important;}
+  div[data-testid="stVerticalBlockBorderWrapper"] {background:#ffffff !important;border-color:#94b9c7 !important;}
+  div[data-testid="stFileUploader"] [data-testid="stFileUploaderDropzone"],
+  [data-testid="stFileUploaderDropzone"],
+  div[data-testid="stFileUploader"] section {background:#e8f6fa !important;border-color:#4f98a5 !important;}
+  div[data-testid="stFileUploader"] button,
+  [data-testid="stFileUploaderDropzone"] button {background:#ffffff !important;border:1.5px solid #3c8694 !important;}
 }
 div.stButton>button,div.stDownloadButton>button {border-radius:12px;font-weight:700;min-height:2.8rem;transition:transform .16s ease,box-shadow .16s ease;}
-div.stButton>button[kind="primary"],div.stDownloadButton>button[kind="primary"] {background:linear-gradient(110deg,#0f766e 0%,#0e7490 52%,#4338ca 100%);border:0;box-shadow:0 8px 20px rgba(14,116,144,.22);}
+div.stButton>button[kind="primary"],div.stDownloadButton>button[kind="primary"] {background:linear-gradient(110deg,#0f766e 0%,#0e7490 52%,#4338ca 100%);border:0;box-shadow:0 8px 20px rgba(14,116,144,.22);color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;}
 div.stButton>button[kind="primary"]:hover,div.stDownloadButton>button[kind="primary"]:hover {transform:translateY(-1px);box-shadow:0 12px 24px rgba(67,56,202,.26);}
-.small {color:#64748b;font-size:.82rem;}.stDivider{margin:2.6rem 0 1.4rem;}
+.small {color:#3d5668;font-size:.82rem;}.stDivider{margin:2.6rem 0 1.4rem;}
 </style>""", unsafe_allow_html=True)
 st.markdown(creator_css(), unsafe_allow_html=True)
 require_authentication()
@@ -415,9 +438,17 @@ with verify_panel:
         st.download_button("Download verification certificate (PDF)", certificate,
                            file_name="docguard-verification-certificate.pdf", mime="application/pdf",
                            type="primary", use_container_width=True)
-        st.caption("This certificate includes document metadata, SHA-256 hashes, side-by-side page previews, and all verification checks.")
+        st.caption("This certificate includes document metadata, SHA-256 verification status (hashes kept private), side-by-side page previews, and all verification checks.")
         with st.expander("Technical details"):
-            st.json({k: v for k, v in result.items() if k not in {"submitted_preview", "reference_preview"}})
+            hidden = {"submitted_preview", "reference_preview", "submitted_sha256", "issued_sha256"}
+            safe_details = {k: v for k, v in result.items() if k not in hidden}
+            if result.get("submitted_sha256") and result.get("issued_sha256"):
+                safe_details["sha_verification"] = (
+                    "SHA issued and your file SHA matches well."
+                    if result["submitted_sha256"] == result["issued_sha256"]
+                    else "SHA issued does not match your file SHA."
+                )
+            st.json(safe_details)
 
 st.markdown("<p class='small'>Prototype storage: <code>service_data/docguard_registry.sqlite</code>. Back up this service database; it holds the private records used to verify issued files.</p>", unsafe_allow_html=True)
 render_how_it_works_strip()
