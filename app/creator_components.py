@@ -144,14 +144,14 @@ def creator_css() -> str:
     .workflow-links a:hover,.workflow-links a:focus-visible{transform:translateY(-1px);border-color:#e11d48;color:#9f1239 !important;background:#fff1f2;outline:none}
 
     /* Creators dedicated sections — dark obsidian glass + deep crimson transparency */
-    .creators-stage{margin:-0.6rem -1.2rem 0;padding:1.4rem 1.4rem 1.8rem;border-radius:28px;background:radial-gradient(circle at 12% 8%,rgba(190,18,60,.34),transparent 36%),radial-gradient(circle at 90% 14%,rgba(99,102,241,.22),transparent 38%),radial-gradient(circle at 75% 88%,rgba(159,18,57,.28),transparent 40%),linear-gradient(155deg,#05070d 0%,#0b0d17 48%,#140914 100%);border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 70px rgba(2,6,23,.48)}
-    .creators-hero{padding:2.5rem 2.65rem;border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(15,10,20,.42));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#f8fafc;margin-bottom:1.45rem;box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.11);position:relative;overflow:hidden}
+    .creators-stage{margin:-0.35rem -1.2rem 0;padding:1.25rem 1.4rem 1.7rem;border-radius:24px;background:linear-gradient(145deg,#071426 0%,#0b1d35 55%,#14213d 100%);border:1px solid rgba(255,255,255,.10);box-shadow:0 22px 52px rgba(2,6,23,.32)}
+    .creators-hero{padding:2rem 2.25rem;border-radius:20px;background:rgba(255,255,255,.065);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#f8fafc;margin-bottom:1rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.11);position:relative;overflow:hidden}
     .creators-hero:after{content:'';position:absolute;top:-40%;right:-8%;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(225,29,72,.30),transparent 68%);pointer-events:none}
     .creators-hero .eyebrow{color:#fb7185;letter-spacing:.12em}
     .creators-hero h1{margin:0;color:#ffffff;font-size:2.6rem;letter-spacing:-1.4px;font-weight:800;position:relative}
     .creators-hero p{max-width:650px;margin:.6rem 0 0;color:#e5eef7;font-size:1rem;line-height:1.68;position:relative}
 
-    .creator-profile{padding:1.75rem;border-radius:24px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 22px 54px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10);margin-bottom:1.45rem;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;position:relative;overflow:hidden}
+    .creator-profile{padding:1.45rem;border-radius:20px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 34px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.10);margin-bottom:1rem;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;position:relative;overflow:hidden}
     .creator-profile:hover{transform:translateY(-3px);box-shadow:0 28px 64px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
     .creator-ay{background:radial-gradient(circle at 95% 8%,rgba(225,29,72,.24),transparent 42%),radial-gradient(circle at 5% 95%,rgba(127,29,29,.22),transparent 40%),rgba(10,10,18,.84);border:1px solid rgba(251,113,133,.30);border-top:1.5px solid rgba(244,63,94,.60)}
     .creator-ak{background:radial-gradient(circle at 95% 8%,rgba(129,140,248,.22),transparent 42%),radial-gradient(circle at 5% 95%,rgba(159,18,57,.22),transparent 40%),rgba(9,11,22,.84);border:1px solid rgba(165,180,252,.30);border-top:1.5px solid rgba(129,140,248,.56)}
@@ -180,6 +180,7 @@ def creator_css() -> str:
     .skill-tag{padding:.26rem .64rem;border-radius:999px;background:rgba(225,29,72,.22);border:1px solid rgba(251,113,133,.46);color:#fff1f2;font-size:.73rem;font-weight:700;backdrop-filter:blur(8px)}
     .creator-ak .skill-tag{background:rgba(99,102,241,.24);border-color:rgba(165,180,252,.46);color:#f1f5ff}
     .creator-note{padding:1.1rem 1.3rem;border-radius:16px;background:rgba(255,255,255,.08);backdrop-filter:blur(14px);border:1px solid rgba(251,113,133,.28);color:#edf4fa;line-height:1.6;font-size:.88rem;margin:0}
+    .creator-summary{margin:1rem 0 .8rem;color:#e6eef6;line-height:1.62;font-size:.88rem;max-width:860px}.creator-focus{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:.75rem}.creator-focus span{padding:.28rem .62rem;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.08);color:#f8fafc;font-size:.74rem;font-weight:700}
 
     @media(max-width:900px){.mindmap-branches{grid-template-columns:repeat(2,1fr)}.mindmap-rail{display:none}.mm-node:before{display:none}.creator-cols{grid-template-columns:1fr}}
     @media(max-width:700px){.creator-strip{margin-left:-1rem;margin-right:-1rem;padding:1rem;align-items:flex-start;flex-direction:column}.workflow-map,.stack-grid,.mindmap-branches{grid-template-columns:1fr}.workflow-step:after{content:'↓';right:auto;left:calc(50% - .75rem);top:auto;bottom:-.82rem}.top-nav{flex-direction:column;align-items:stretch;gap:.65rem;padding:.65rem .75rem}.nav-actions{flex-wrap:wrap;justify-content:flex-start}.brand-divider,.product-meta{display:none}}
@@ -331,6 +332,45 @@ def render_workflow_dashboard() -> None:
 
 
 def render_creator_dashboard() -> None:
+    """Render a focused, quick-loading project-team page."""
+    email = _creator_email()
+    co_creator = _co_creator_name()
+    email_link = f"<a href='mailto:{html.escape(email)}'>Email</a>" if email else ""
+    render_top_navigation(active="creators")
+    st.markdown("<nav aria-label='Creator dashboard navigation'><a class='creator-back' href='?view=home' target='_self'>← Back to Seal &amp; Verify</a></nav>", unsafe_allow_html=True)
+    st.markdown(
+        "<main class='creators-stage'><section class='creators-hero'><div class='eyebrow'>Project Team</div>"
+        "<h1>Meet the Creators</h1><p>The team behind DocGuard's cryptographic sealing and explainable AI document-review workflow.</p></section>",
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        f"<section class='creator-profile creator-ay' aria-label='Anurag Yadav profile'><div class='creator-head'>"
+        f"<div class='creator-id'><div class='creator-avatar'>AY</div><div><div class='creator-role'>{PRIMARY_ROLE}</div>"
+        f"<h2>{PRIMARY_NAME}</h2><p class='creator-sub'>Full-stack development · Machine learning · Greater Noida, India</p></div></div>"
+        f"<div class='creator-links'><a href='{PRIMARY_GITHUB}' target='_blank' rel='noopener noreferrer'>GitHub ↗</a>"
+        f"<a href='{PRIMARY_LINKEDIN}' target='_blank' rel='noopener noreferrer'>LinkedIn ↗</a>"
+        f"<a href='{PRIMARY_PORTFOLIO}' target='_blank' rel='noopener noreferrer'>Portfolio ↗</a>{email_link}</div></div>"
+        "<p class='creator-summary'>Leads DocGuard's application design, cryptographic document workflow, private verification registry, and AI-assisted analysis experience.</p>"
+        "<div class='creator-focus'><span>Python</span><span>Java &amp; Spring Boot</span><span>React</span><span>OpenCV &amp; CNN</span><span>Blockchain</span></div></section>",
+        unsafe_allow_html=True,
+    )
+    if co_creator:
+        st.markdown(
+            f"<section class='creator-profile creator-ak' aria-label='Ankit Kumar profile'><div class='creator-head'>"
+            f"<div class='creator-id'><div class='creator-avatar'>AK</div><div><div class='creator-role'>{CO_CREATOR_ROLE}</div>"
+            f"<h2>{html.escape(co_creator)}</h2><p class='creator-sub'>Data science · Machine learning · Software development</p></div></div>"
+            f"<div class='creator-links'><a href='{CO_CREATOR_GITHUB}' target='_blank' rel='noopener noreferrer'>GitHub ↗</a>"
+            f"<a href='{CO_CREATOR_LINKEDIN}' target='_blank' rel='noopener noreferrer'>LinkedIn ↗</a>"
+            f"<a href='mailto:{CO_CREATOR_EMAIL}'>Email</a></div></div>"
+            "<p class='creator-summary'>Contributes data-analysis and machine-learning work, including evidence interpretation, model evaluation, and AI-forensics research support.</p>"
+            "<div class='creator-focus'><span>Python</span><span>TensorFlow</span><span>Scikit-learn</span><span>SQL</span><span>Power BI</span></div></section>",
+            unsafe_allow_html=True,
+        )
+    st.markdown("<p class='creator-note'><b>DocGuard</b> combines cryptographic verification with human-first AI forensics. AI findings guide review; they never replace a final human decision.</p></main>", unsafe_allow_html=True)
+    render_creator_strip()
+
+
+def _render_creator_dashboard_detailed_legacy() -> None:
     """Render dedicated, detailed sections for each creator and their AKTU major project background."""
     email = _creator_email()
     co_creator = _co_creator_name()
