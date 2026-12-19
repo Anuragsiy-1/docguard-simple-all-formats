@@ -16,6 +16,8 @@ def test_seal_verify(tmp_path):
  k,c=keygen(tmp_path/'keys');p=tmp_path/'a.pdf';pdf(p);s=seal_pdf(p,k,c);assert verify_file(s)['status']=='VALID'
 def test_byte_flip_invalid(tmp_path):
  k,c=keygen(tmp_path/'keys');p=tmp_path/'a.pdf';pdf(p);s=seal_pdf(p,k,c);b=bytearray(s.read_bytes());b[-20]^=1;s.write_bytes(b);assert verify_file(s)['status']=='INVALID'
+def test_wrong_issuer_certificate_is_rejected(tmp_path):
+ k,c=keygen(tmp_path/'issuer_a');_,other_cert=keygen(tmp_path/'issuer_b');p=tmp_path/'a.pdf';pdf(p);s=seal_pdf(p,k,c);assert verify_file(s,known_cert=other_cert)['status']=='INVALID'
 def test_absent(tmp_path):
  p=tmp_path/'a.pdf';pdf(p);assert verify_file(p)['status']=='ABSENT'
 def test_generic_file_seal(tmp_path):

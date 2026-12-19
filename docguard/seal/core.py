@@ -16,6 +16,11 @@ def _utc() -> str: return datetime.now(timezone.utc).isoformat()
 def _sha(path: Path) -> bytes: return hashlib.sha256(path.read_bytes()).digest()
 def _registry(path: Path) -> Path: return path.parent / "registry.json"
 
+
+def _certificate_fingerprint(certificate: x509.Certificate) -> bytes:
+    """Use the stable SHA-256 certificate fingerprint for issuer trust checks."""
+    return certificate.fingerprint(hashes.SHA256())
+
 def keygen(keys_dir: str | Path = "keys", issuer: str = "DocGuard Issuer") -> tuple[Path, Path]:
     d = Path(keys_dir); d.mkdir(parents=True, exist_ok=True)
     private = ec.generate_private_key(ec.SECP256R1())
@@ -91,7 +96,10 @@ def verify_file(file: str | Path, registry: str | Path | None=None, known_cert: 
         m=json.loads(mp.read_text()); digest=_sha(path)
         if digest.hex()!=m["sha256"]: raise ValueError("Content hash differs from sealed hash")
         cert=x509.load_pem_x509_certificate(m["issuer_certificate"].encode())
-        if known_cert and Path(known_cert).read_bytes()!=m["issuer_certificate"].encode(): raise ValueError("Unknown issuer certificate")
+        if known_cert:
+            trusted_cert = x509.load_pem_x509_certificate(Path(known_cert).read_bytes())
+            if _certificate_fingerprint(trusted_cert) != _certificate_fingerprint(cert):
+                raise ValueError("Unknown issuer certificate")
         cert.public_key().verify(base64.b64decode(m["signature"]),digest,ec.ECDSA(hashes.SHA256()))
         return {"status":"VALID","reason":"Hash and ECDSA signature verify.","seconds":time.perf_counter()-start,"issuer":m["issuer"]}
     except Exception as e:

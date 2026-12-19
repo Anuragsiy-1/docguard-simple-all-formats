@@ -25,7 +25,7 @@ __pycache__/
 htmlcov/
 
 # Generated training, model, experiment, and demo artifacts
-data/
+/data/
 models/
 *.pt
 *.pth

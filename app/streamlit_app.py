@@ -36,7 +36,9 @@ from app.creator_components import (creator_css, creator_view_requested,
 
 MAX_UPLOAD_MB = 20
 SUPPORTED = ["pdf", "docx", "png", "jpg", "jpeg"]
-REGISTRY = ServiceRegistry()
+SERVICE_DATA_DIR = Path(os.getenv("DOCGUARD_SERVICE_DATA_DIR", "service_data"))
+KEYS_DIR = Path(os.getenv("DOCGUARD_KEYS_DIR", "keys"))
+REGISTRY = ServiceRegistry(SERVICE_DATA_DIR / "docguard_registry.sqlite")
 
 st.set_page_config(page_title="DocGuard", page_icon="🛡️", layout="wide")
 st.markdown("""<style>
@@ -138,6 +140,11 @@ def temporary_path(suffix: str) -> Path:
 
 def save_upload(upload: object, suffix: str | None = None) -> Path:
     filename = getattr(upload, "name", "upload.bin")
+    extension = Path(filename).suffix.lower().lstrip(".")
+    if extension not in SUPPORTED:
+        raise ValueError("Unsupported file type. Choose PDF, DOCX, PNG, JPG, or JPEG.")
+    if too_large(upload):
+        raise ValueError(f"Choose a file smaller than {MAX_UPLOAD_MB} MB.")
     output = temporary_path(suffix or Path(filename).suffix)
     output.write_bytes(upload.getvalue())
     return output
@@ -148,7 +155,8 @@ def sha256_file(path: Path) -> str:
 
 
 def ensure_keys() -> None:
-    if not Path("keys/issuer_private.pem").exists(): keygen()
+    if not (KEYS_DIR / "issuer_private.pem").exists():
+        keygen(KEYS_DIR)
 
 
 def docx_preview(path: Path) -> Path:
@@ -213,15 +221,15 @@ def issue_normal_file(upload: object) -> dict[str, object]:
     ensure_keys(); source = save_upload(upload); original_name = getattr(upload, "name", source.name); doc_id = str(uuid.uuid4())
     suffix = source.suffix.lower()
     if suffix == ".pdf":
-        issued = seal_pdf(source, doc_id=doc_id)
+        issued = seal_pdf(source, key_path=KEYS_DIR / "issuer_private.pem", cert_path=KEYS_DIR / "issuer_cert.pem", doc_id=doc_id)
         download_name = f"{Path(original_name).stem}.sealed.pdf"
     elif suffix == ".docx":
         issued = embed_docx_document_id(source, doc_id)
-        seal_file(issued, doc_id=doc_id)
+        seal_file(issued, key_path=KEYS_DIR / "issuer_private.pem", cert_path=KEYS_DIR / "issuer_cert.pem", doc_id=doc_id)
         download_name = f"{Path(original_name).stem}.sealed.docx"
     else:
         issued = stamp_image_document_id(source, doc_id)
-        seal_file(issued, doc_id=doc_id)
+        seal_file(issued, key_path=KEYS_DIR / "issuer_private.pem", cert_path=KEYS_DIR / "issuer_cert.pem", doc_id=doc_id)
         download_name = f"{Path(original_name).stem}.sealed{source.suffix}"
     manifest = json.loads(Path(f"{issued}.seal.json").read_text())
     visual_path, note = page_image(issued)
@@ -417,7 +425,8 @@ with verify_panel:
         st.subheader("Verify the file")
         st.write("Upload a document previously sealed by DocGuard. The service finds its private record automatically - no JSON or special package is needed.")
         verify_upload = st.file_uploader("Sealed PDF, Word file, or image", type=SUPPORTED, key="verify_upload")
-        if verify_upload and st.button("Verify file", type="primary", use_container_width=True):
+        if too_large(verify_upload): st.error(f"Choose a file smaller than {MAX_UPLOAD_MB} MB.")
+        elif verify_upload and st.button("Verify file", type="primary", use_container_width=True):
             try: st.session_state["verification"] = verify_normal_file(verify_upload)
             except Exception as error: st.session_state["verification"] = {"status": "VERIFICATION_ERROR", "reason": str(error)}
         result = st.session_state.get("verification")

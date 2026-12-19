@@ -24,10 +24,12 @@ from app.creator_components import (creator_css, creator_view_requested,
                                     render_how_it_works_strip, render_workflow_dashboard,
                                     workflow_view_requested)
 
-REGISTRY = ServiceRegistry()
-DATABASE_PATH = Path("service_data/docguard_registry.sqlite")
-KEY_PATH = Path("keys/issuer_private.pem")
-CERT_PATH = Path("keys/issuer_cert.pem")
+SERVICE_DATA_DIR = Path(os.getenv("DOCGUARD_SERVICE_DATA_DIR", "service_data"))
+KEYS_DIR = Path(os.getenv("DOCGUARD_KEYS_DIR", "keys"))
+REGISTRY = ServiceRegistry(SERVICE_DATA_DIR / "docguard_registry.sqlite")
+DATABASE_PATH = SERVICE_DATA_DIR / "docguard_registry.sqlite"
+KEY_PATH = KEYS_DIR / "issuer_private.pem"
+CERT_PATH = KEYS_DIR / "issuer_cert.pem"
 MODEL_PATH = Path("models/best.pt")
 
 st.set_page_config(page_title="DocGuard Owner Console", page_icon="🔐", layout="wide")
