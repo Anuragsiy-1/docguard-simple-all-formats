@@ -10,6 +10,7 @@ service_data/
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
 
 # Python environments, caches, and tooling
 .venv/

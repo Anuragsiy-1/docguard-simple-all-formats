@@ -28,6 +28,7 @@ from docguard.registry import (ServiceRegistry, compare_visual_reference, docume
 from docguard.seal import keygen, seal_file, seal_pdf, verify_file
 from docguard.verification_report import build_verification_pdf
 from docguard.web_evidence import public_web_lookup
+from app.auth import render_account_controls, require_authentication
 from app.creator_components import (creator_css, creator_view_requested,
                                     render_creator_dashboard, render_creator_strip,
                                     render_how_it_works_strip, render_workflow_dashboard,
@@ -58,6 +59,8 @@ div.stButton>button[kind="primary"],div.stDownloadButton>button[kind="primary"] 
 .small {color:#708596;font-size:.82rem;}.stDivider{margin:2.6rem 0 1.4rem;}
 </style>""", unsafe_allow_html=True)
 st.markdown(creator_css(), unsafe_allow_html=True)
+require_authentication()
+render_account_controls()
 
 if creator_view_requested():
     render_creator_dashboard()

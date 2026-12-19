@@ -20,6 +20,28 @@ Commands: `keygen`, `make-data`, `seal FILE`, `verify FILE`, `train`, `detect FI
 
 Tesseract is optional: install it with `winget install UB-Mannheim.TesseractOCR` (Windows), `brew install tesseract` (macOS), or `sudo apt install tesseract-ocr` (Ubuntu). If absent, OCR evidence reports a clear fallback warning.
 
+## Authentication: Google sign-in
+
+DocGuard uses Google sign-in on both the public application and the owner console. It uses Streamlit OIDC with a signed identity cookie; DocGuard never receives a Google password.
+
+Authentication becomes mandatory when a provider is configured, or when `DOCGUARD_REQUIRE_AUTH=true`. For local development, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`, then fill in the real values. The actual `secrets.toml` is ignored by Git.
+
+For Google, create a Google OAuth web client and add the exact callback URL shown below as an authorized redirect URI:
+
+```toml
+[auth]
+redirect_uri = "http://localhost:8501/oauth2callback"
+cookie_secret = "a-long-random-value"
+
+[auth.google]
+client_id = "your-google-client-id"
+client_secret = "your-google-client-secret"
+server_metadata_url = "https://accounts.google.com/.well-known/openid-configuration"
+```
+
+For a deployed Streamlit app, replace `redirect_uri` with `https://YOUR-APP.streamlit.app/oauth2callback` in both the secrets and Google OAuth settings. On Streamlit Community Cloud, add the same TOML values through **App settings → Secrets**. Streamlit's Google/OIDC setup is documented at [Streamlit Google authentication](https://docs.streamlit.io/develop/tutorials/authentication/google).
+
+
 ## Normal-file service workflow
 
 The Streamlit app returns a normal sealed PDF, Word document, or image that the recipient can open in the usual application. The recipient does not download a manifest, signature, or special package. PDFs and images carry a small QR document ID; Word files carry the same ID in a standard internal document property. The local DocGuard service keeps the signed manifest, hash, certificate, and rendered visual reference privately in `service_data/docguard_registry.sqlite`. Upload the same normal file in the **Verify** tab and DocGuard retrieves its record automatically.
