@@ -121,7 +121,7 @@ from docguard.registry import (ServiceRegistry, compare_visual_reference, docume
 from docguard.seal import keygen, seal_file, seal_pdf, verify_file
 from docguard.verification_report import build_verification_pdf
 from docguard.web_evidence import public_web_lookup
-from app.profile_components import render_profile_dashboard
+from app.profile_components import attach_document_owner, render_profile_dashboard
 
 REGISTRY = ServiceRegistry(SERVICE_DATA_DIR / "docguard_registry.sqlite")
 CURRENT_USER = current_user_profile()
@@ -240,7 +240,13 @@ def issue_normal_file(upload: object) -> dict[str, object]:
         download_name = f"{Path(original_name).stem}.sealed{source.suffix}"
     manifest = json.loads(Path(f"{issued}.seal.json").read_text())
     visual_path, note = page_image(issued)
-    REGISTRY.register(manifest, original_name, visual_path.read_bytes(), CURRENT_USER["id"], CURRENT_USER["name"])
+    try:
+        REGISTRY.register(manifest, original_name, visual_path.read_bytes(), CURRENT_USER["id"], CURRENT_USER["name"])
+    except TypeError:
+        # Compatibility with a previous ServiceRegistry class held during a
+        # Streamlit Cloud hot reload. Owner metadata is attached directly.
+        REGISTRY.register(manifest, original_name, visual_path.read_bytes())
+        attach_document_owner(REGISTRY, manifest["doc_id"], CURRENT_USER["id"], CURRENT_USER["name"])
     REGISTRY.log_event("SEALED", manifest["doc_id"], original_name, "ISSUED", f"Issued normal {issued.suffix.lower()} file")
     return {"document": issued.read_bytes(), "name": download_name, "doc_id": doc_id, "note": note}
 

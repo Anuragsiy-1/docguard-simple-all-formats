@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import html
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 import streamlit as st
@@ -10,11 +13,51 @@ import streamlit as st
 MAX_PROFILE_PHOTO_MB = 2
 
 
+def _connection(registry: Any) -> sqlite3.Connection:
+    """Open the service database directly for Cloud hot-reload compatibility."""
+    path = Path(registry.path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(path)
+    connection.execute("CREATE TABLE IF NOT EXISTS user_profiles (owner_id TEXT PRIMARY KEY, display_name TEXT NOT NULL, bio TEXT NOT NULL DEFAULT '', photo BLOB, photo_mime TEXT, updated_at TEXT NOT NULL)")
+    columns = {row[1] for row in connection.execute("PRAGMA table_info(documents)")}
+    if "owner_id" not in columns:
+        connection.execute("ALTER TABLE documents ADD COLUMN owner_id TEXT")
+    if "owner_name" not in columns:
+        connection.execute("ALTER TABLE documents ADD COLUMN owner_name TEXT")
+    connection.commit()
+    return connection
+
+
+def _profile_data(registry: Any, owner_id: str) -> tuple[dict[str, Any], list[dict[str, str]]]:
+    with _connection(registry) as connection:
+        row = connection.execute("SELECT display_name,bio,photo,photo_mime,updated_at FROM user_profiles WHERE owner_id=?", (owner_id,)).fetchone()
+        documents = connection.execute("SELECT doc_id,original_name,created_at FROM documents WHERE owner_id=? ORDER BY created_at DESC LIMIT 100", (owner_id,)).fetchall()
+    profile = {} if row is None else {"display_name": row[0], "bio": row[1], "photo": row[2], "photo_mime": row[3], "updated_at": row[4]}
+    return profile, [{"document_id": item[0], "original_name": item[1], "sealed_at": item[2]} for item in documents]
+
+
+def attach_document_owner(registry: Any, doc_id: str, owner_id: str, owner_name: str) -> None:
+    """Backfill owner metadata when a running Cloud process has an older registry class."""
+    with _connection(registry) as connection:
+        connection.execute("UPDATE documents SET owner_id=?, owner_name=? WHERE doc_id=?", (owner_id, owner_name, doc_id))
+
+
+def _save_profile(registry: Any, owner_id: str, display_name: str, bio: str, photo: bytes | None, photo_mime: str | None) -> None:
+    with _connection(registry) as connection:
+        previous = connection.execute("SELECT photo,photo_mime FROM user_profiles WHERE owner_id=?", (owner_id,)).fetchone()
+        if photo is None and previous:
+            photo, photo_mime = previous
+        connection.execute(
+            """INSERT INTO user_profiles (owner_id,display_name,bio,photo,photo_mime,updated_at) VALUES (?,?,?,?,?,?)
+            ON CONFLICT(owner_id) DO UPDATE SET display_name=excluded.display_name,bio=excluded.bio,photo=excluded.photo,photo_mime=excluded.photo_mime,updated_at=excluded.updated_at""",
+            (owner_id, display_name, bio, photo, photo_mime, datetime.now(timezone.utc).isoformat()),
+        )
+
+
 def render_profile_dashboard(registry: Any, user: dict[str, str]) -> None:
     """Show one issuer's profile and only documents issued by that identity."""
     owner_id = user["id"]
-    profile = registry.get_profile(owner_id) or {}
-    documents = registry.list_documents_for_owner(owner_id)
+    profile, documents = _profile_data(registry, owner_id)
 
     st.markdown("""<style>
     .profile-hero{padding:2rem 2.2rem;border-radius:22px;background:linear-gradient(125deg,#09243d,#0e5368 58%,#29437d);color:#fff;box-shadow:0 16px 38px rgba(7,29,54,.16);margin:.3rem 0 1rem}.profile-hero h1{margin:.25rem 0;color:#fff;font-size:2rem}.profile-hero p{margin:.45rem 0 0;color:#dceff5;line-height:1.6}.profile-kicker{font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#9bf3ea}.profile-card{padding:1.25rem;border:1px solid #cde2e8;border-radius:18px;background:#fff;box-shadow:0 8px 22px rgba(9,44,74,.05)}.profile-name{color:#092c4a;margin:.2rem 0}.profile-bio{color:#47677c;line-height:1.55}.profile-doc{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-bottom:1px solid #e5eef2}.profile-doc:last-child{border-bottom:0}.profile-doc b{color:#12384f;overflow-wrap:anywhere}.profile-doc span{color:#627d8e;font-size:.8rem;white-space:nowrap}@media(max-width:650px){.profile-hero{padding:1.45rem}.profile-doc{align-items:flex-start;flex-direction:column;gap:.25rem}.profile-doc span{white-space:normal}}
@@ -41,11 +84,7 @@ def render_profile_dashboard(registry: Any, user: dict[str, str]) -> None:
                 elif not display_name.strip():
                     st.error("Enter a display name.")
                 else:
-                    registry.save_profile(
-                        owner_id, display_name.strip(), bio.strip(),
-                        photo.getvalue() if photo else None,
-                        photo.type if photo else None,
-                    )
+                    _save_profile(registry, owner_id, display_name.strip(), bio.strip(), photo.getvalue() if photo else None, photo.type if photo else None)
                     st.success("Profile saved.")
                     st.rerun()
 
