@@ -242,7 +242,10 @@ def issue_normal_file(upload: object) -> dict[str, object]:
         seal_file(issued, key_path=KEYS_DIR / "issuer_private.pem", cert_path=KEYS_DIR / "issuer_cert.pem", doc_id=doc_id)
         download_name = f"{Path(original_name).stem}.sealed.docx"
     else:
-        issued = stamp_image_document_id(source, doc_id)
+        # Images remain visually unchanged: exact-byte verification uses the
+        # signed registry hash rather than putting a visible QR watermark on
+        # the picture.
+        issued = source
         seal_file(issued, key_path=KEYS_DIR / "issuer_private.pem", cert_path=KEYS_DIR / "issuer_cert.pem", doc_id=doc_id)
         download_name = f"{Path(original_name).stem}.sealed{source.suffix}"
     manifest = json.loads(Path(f"{issued}.seal.json").read_text())
