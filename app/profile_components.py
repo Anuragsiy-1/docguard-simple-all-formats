@@ -102,3 +102,10 @@ def render_profile_dashboard(registry: Any, user: dict[str, str]) -> None:
             else:
                 st.info("You have not issued a document from this account yet. Seal a file to add it here.")
             st.caption("Only original names and issue dates are shown here. Private manifests and document contents remain in the registry.")
+
+    st.divider()
+    logout_left, logout_right = st.columns([4, 1])
+    logout_left.caption("You are signed in with Google. Logging out ends this DocGuard browser session.")
+    with logout_right:
+        if st.button("Log out", key="profile_logout", use_container_width=True):
+            st.logout()

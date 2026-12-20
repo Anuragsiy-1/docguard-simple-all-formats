@@ -19,7 +19,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import streamlit as st
-from app.auth import current_user_profile, render_account_controls, require_authentication
+from app.auth import current_user_profile, require_authentication
 from app.creator_components import (creator_css, creator_view_requested,
                                     render_creator_dashboard, render_creator_strip,
                                     render_how_it_works_strip,
@@ -100,7 +100,6 @@ div.stButton>button[kind="primary"]:hover,div.stDownloadButton>button[kind="prim
 </style>""", unsafe_allow_html=True)
 st.markdown(creator_css(), unsafe_allow_html=True)
 require_authentication()
-render_account_controls()
 
 if creator_view_requested():
     render_creator_dashboard()
