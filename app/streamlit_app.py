@@ -1,6 +1,8 @@
 """DocGuard local service: issue normal files; keep security evidence private."""
 from __future__ import annotations
 
+import base64
+import html
 import hashlib
 import json
 import os
@@ -133,10 +135,16 @@ def render_application_navigation(active: str = "home") -> None:
                  if active != "analyze"
                  else "<a class='dg-nav-primary' href='?view=home' target='_self'>← Seal &amp; Verify</a>")
     st.markdown("""<style>
-    .dg-top-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.15rem 0 1.15rem;padding:.66rem .8rem .66rem 1rem;border:1px solid rgba(14,102,126,.16);border-radius:16px;background:rgba(255,255,255,.65);box-shadow:0 8px 24px rgba(8,41,65,.05);backdrop-filter:blur(14px)}.dg-brand{display:inline-flex;align-items:center;gap:.5rem;color:#092c4a;text-decoration:none;font-weight:800;font-size:1rem}.dg-logo{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:linear-gradient(135deg,#0c7582,#0d466a);color:#fff;font:700 .63rem 'DM Mono',monospace}.dg-nav-actions{display:flex;align-items:center;gap:.8rem}.dg-nav-primary{padding:.48rem .78rem;border:1px solid rgba(13,123,133,.28);border-radius:10px;background:linear-gradient(120deg,#0b6d7a,#0c8790);color:#fff!important;text-decoration:none;font-size:.78rem;font-weight:800;box-shadow:0 5px 13px rgba(10,105,120,.16)}.dg-nav-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.dg-nav-link{color:#176878!important;text-decoration:none;font-size:.78rem;font-weight:800}.dg-nav-link:hover{text-decoration:underline;text-underline-offset:4px}@media(max-width:620px){.dg-top-nav{align-items:flex-start;flex-direction:column}.dg-nav-actions{width:100%;justify-content:space-between}}
+    .dg-top-nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:.15rem 0 1.15rem;padding:.66rem .8rem .66rem 1rem;border:1px solid rgba(14,102,126,.16);border-radius:16px;background:rgba(255,255,255,.65);box-shadow:0 8px 24px rgba(8,41,65,.05);backdrop-filter:blur(14px)}.dg-brand{display:inline-flex;align-items:center;gap:.5rem;color:#092c4a;text-decoration:none;font-weight:800;font-size:1rem}.dg-logo{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:linear-gradient(135deg,#0c7582,#0d466a);color:#fff;font:700 .63rem 'DM Mono',monospace}.dg-nav-actions{display:flex;align-items:center;gap:.8rem}.dg-nav-primary{padding:.48rem .78rem;border:1px solid rgba(13,123,133,.28);border-radius:10px;background:linear-gradient(120deg,#0b6d7a,#0c8790);color:#fff!important;text-decoration:none;font-size:.78rem;font-weight:800;box-shadow:0 5px 13px rgba(10,105,120,.16)}.dg-nav-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.dg-nav-link{color:#176878!important;text-decoration:none;font-size:.78rem;font-weight:800}.dg-nav-link:hover{text-decoration:underline;text-underline-offset:4px}.dg-avatar-link{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#0f766e,#4338ca);border:2px solid #fff;box-shadow:0 3px 10px rgba(9,44,74,.22);color:#fff!important;text-decoration:none!important;font-weight:800;font-size:.92rem;flex-shrink:0;transition:transform .18s ease,box-shadow .18s ease}.dg-avatar-link:hover,.dg-avatar-link:focus-visible{transform:scale(1.08);box-shadow:0 5px 16px rgba(9,44,74,.30);outline:2px solid #0d7f88;outline-offset:2px}.dg-avatar-link img{width:100%;height:100%;object-fit:cover}@media(max-width:620px){.dg-top-nav{align-items:flex-start;flex-direction:column}.dg-nav-actions{width:100%;justify-content:space-between}}
     </style>""", unsafe_allow_html=True)
+    profile = REGISTRY.get_profile(CURRENT_USER["id"]) if hasattr(REGISTRY, "get_profile") else None
+    avatar = html.escape((profile or {}).get("display_name") or CURRENT_USER["name"])[0:1].upper()
+    if profile and profile.get("photo"):
+        photo_type = html.escape(profile.get("photo_mime") or "image/png")
+        encoded = base64.b64encode(profile["photo"]).decode("ascii")
+        avatar = f"<img src='data:{photo_type};base64,{encoded}' alt='Open profile'>"
     st.markdown(
-        f"<nav class='dg-top-nav' aria-label='DocGuard navigation'><a class='dg-brand' href='?view=home' target='_self'><span class='dg-logo'>DG</span>AI-Powered Document Forgery and Tampering Detection System</a><div class='dg-nav-actions'>{forensics}<a class='dg-nav-link' href='?view=creators' target='_self'>Creators</a><a class='dg-nav-link' href='?view=how-it-works' target='_self'>How it works</a><a class='dg-nav-link' href='?view=profile' target='_self'>Profile</a></div></nav>",
+        f"<nav class='dg-top-nav' aria-label='DocGuard navigation'><a class='dg-brand' href='?view=home' target='_self'><span class='dg-logo'>DG</span>AI-Powered Document Forgery and Tampering Detection System</a><div class='dg-nav-actions'>{forensics}<a class='dg-nav-link' href='?view=creators' target='_self'>Creators</a><a class='dg-nav-link' href='?view=how-it-works' target='_self'>How it works</a><a class='dg-avatar-link' href='?view=profile' target='_self' aria-label='Open your profile' title='Open your profile'>{avatar}</a></div></nav>",
         unsafe_allow_html=True,
     )
 
